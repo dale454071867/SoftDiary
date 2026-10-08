@@ -84,6 +84,33 @@ App Store IPA 需先在 Codemagic 上传 Distribution 证书 + App Store Profile
 
 ---
 
+## 自动上传 TestFlight
+
+`ios-appstore` 工作流已开启 `submit_to_testflight: true`。名称必须一致：
+
+### 1. App Store Connect 创建 API Key
+
+1. [Users and Access → Integrations → App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api)  
+2. **+** 生成 Key，权限建议 **App Manager**  
+3. 记下 **Issuer ID**、**Key ID**，下载 `.p8`（只下载一次）
+
+### 2. 加到 Codemagic
+
+1. Codemagic → **Teams** → **Team integrations** → **Developer Portal** → Manage keys  
+2. **Add key**  
+3. **Name 必须填：`SoftDiary ASC`**（与 `codemagic.yaml` 里 `integrations.app_store_connect` 一致）  
+4. 填 Issuer ID、Key ID，上传 `.p8` → Save  
+
+### 3. 重新构建
+
+1. 拉最新 `main` → **Check for configuration file**  
+2. **Start new build** → **SoftDiary App Store IPA**  
+3. Publishing 成功后，到 App Store Connect → TestFlight 查看构建（处理中可能要几分钟到几十分钟）
+
+可选：在 yaml 里设置 `APP_STORE_APPLE_ID`（App 的数字 ID），构建号会按 TestFlight 最新版本自动递增。
+
+---
+
 ## 防火墙注意
 
 若 `ns.abdgame.com` 仅内网可访问，Codemagic 云端拉不了代码。需：

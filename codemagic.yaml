@@ -46,15 +46,15 @@ workflows:
           success: false
           failure: true
 
-  # App Store IPA — upload Distribution cert + App Store profile in Codemagic first
-  # Team → codemagic.yaml settings → Code signing identities
+  # App Store IPA → TestFlight
+  # 前置：Codemagic Team 里已添加名为 SoftDiary ASC 的 App Store Connect API Key
+  #       且已有 Distribution 证书 + App Store Profile（com.softdiary.app）
   ios-appstore:
     name: SoftDiary App Store IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
-    # After adding ASC API key in Team → Integrations → Developer Portal:
-    # integrations:
-    #   app_store_connect: SoftDiary ASC
+    integrations:
+      app_store_connect: SoftDiary ASC
     environment:
       xcode: latest
       ios_signing:
@@ -64,7 +64,8 @@ workflows:
         XCODE_PROJECT: SoftDiary.xcodeproj
         XCODE_SCHEME: SoftDiary
         BUNDLE_ID: com.softdiary.app
-        # APP_STORE_APPLE_ID: "YOUR_NUMERIC_APP_ID"
+        # 填 App Store Connect 里 SoftDiary 的数字 Apple ID 后，构建号会自动 +1
+        # APP_STORE_APPLE_ID: "1234567890"
     scripts:
       - name: Generate Xcode project
         script: |
@@ -104,8 +105,7 @@ workflows:
         notify:
           success: true
           failure: true
-      # Uncomment after ASC integration + signing are ready:
-      # app_store_connect:
-      #   auth: integration
-      #   submit_to_testflight: true
-      #   submit_to_app_store: false
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
