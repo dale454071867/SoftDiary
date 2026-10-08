@@ -98,7 +98,7 @@ App Store IPA 需先在 Codemagic 上传 Distribution 证书 + App Store Profile
 
 1. Codemagic → **Teams** → **Team integrations** → **Developer Portal** → Manage keys  
 2. **Add key**  
-3. **Name 必须填：`SoftDiary ASC`**（与 `codemagic.yaml` 里 `integrations.app_store_connect` 一致）  
+3. Name 与 yaml 一致即可（当前仓库使用：`日记`）  
 4. 填 Issuer ID、Key ID，上传 `.p8` → Save  
 
 ### 3. 重新构建

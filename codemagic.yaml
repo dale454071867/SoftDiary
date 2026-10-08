@@ -47,14 +47,14 @@ workflows:
           failure: true
 
   # App Store IPA → TestFlight
-  # 前置：Codemagic Team 里已添加名为 SoftDiary ASC 的 App Store Connect API Key
+  # 前置：Codemagic Team → Developer Portal 里已有名为「日记」的 API Key
   #       且已有 Distribution 证书 + App Store Profile（com.softdiary.app）
   ios-appstore:
     name: SoftDiary App Store IPA
     max_build_duration: 120
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: SoftDiary ASC
+      app_store_connect: 日记
     environment:
       xcode: latest
       ios_signing:
