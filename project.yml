@@ -27,6 +27,9 @@ settings:
     INFOPLIST_KEY_CFBundleDisplayName: SoftDiary
     INFOPLIST_KEY_UILaunchScreen_Generation: true
     INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+    # Portrait-only; required so App Store accepts iPad without all 4 multitasking orientations
+    INFOPLIST_KEY_UIRequiresFullScreen: true
+    INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
     INFOPLIST_KEY_LSRequiresIPhoneOS: true
     INFOPLIST_KEY_NSCameraUsageDescription: SoftDiary uses the camera to take journal photos. Photos stay on this device.
     INFOPLIST_KEY_NSPhotoLibraryUsageDescription: SoftDiary uses your photo library to choose journal photos. Photos stay on this device.
