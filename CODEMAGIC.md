@@ -1,49 +1,104 @@
-# SoftDiary → Codemagic
+# SoftDiary → Codemagic（自托管 GitLab）
 
 ## Repository
 
-- **GitHub**: https://github.com/dale454071867/SoftDiary  
-- **Branch**: `main`  
-- **Config**: `codemagic.yaml`（仓库根目录）
+| 用途 | 地址 |
+|------|------|
+| **Codemagic 克隆（HTTP）** | `http://ns.abdgame.com:8929/root/riji2.git` |
+| SSH（局域网） | `ssh://git@192.168.31.74:2424/root/riji2.git` |
+| GitLab Web | http://ns.abdgame.com:8929/root/riji2 |
 
-## 在 Codemagic 添加应用
+仓库根目录已有 `codemagic.yaml`。
 
-1. 打开 https://codemagic.io 并用 **GitHub** 登录  
-2. 授权访问账号 `dale454071867`（若未授权点 Connect repository）  
-3. **Add application** → 选择 **SoftDiary**  
-4. Project type 选检测 `codemagic.yaml` / Other（native iOS）  
-5. 先跑工作流 **SoftDiary iOS Debug**（无需证书）
+---
 
-直接入口（登录后）：  
-https://codemagic.io/apps
+## 在 Codemagic 添加应用（推荐 SSH Deploy Key）
 
-## 工作流说明
+参考官方文档：[Adding apps](https://docs.codemagic.io/getting-started/adding-apps/) → **Other** → clone from URL。
 
-| Workflow ID | 名称 | 用途 |
-|-------------|------|------|
-| `ios-debug` | SoftDiary iOS Debug | 无签名模拟器构建，验证 CI |
-| `ios-appstore` | SoftDiary App Store IPA | 需上传证书/描述文件后打 IPA |
+### 1. GitLab 添加 Deploy Key
 
-## App Store IPA 前置
+1. 打开 http://ns.abdgame.com:8929/root/riji2/-/settings/repository  
+2. **Deploy keys** → Add key  
+3. Title: `Codemagic`  
+4. Key: 粘贴本机文件内容  
+   `~/.ssh/codemagic_riji2.pub`  
+5. 勾选 **Grant write permissions**（若只需拉取构建可不勾）→ Add key  
 
-1. Codemagic → Team settings → **Code signing identities**  
-   - 上传 Distribution Certificate + App Store Profile（`com.softdiary.app`）  
-2. （可选）**Integrations → App Store Connect** 添加 API Key  
-3. 在 `codemagic.yaml` 里取消注释 `integrations` / TestFlight publishing  
+查看公钥：
 
-## Support URLs（App Store Connect）
+```bash
+cat ~/.ssh/codemagic_riji2.pub
+```
 
-- Support: https://softdiary-support.454071867.workers.dev  
-- Privacy: https://softdiary-support.454071867.workers.dev/privacy  
-- Terms: https://softdiary-support.454071867.workers.dev/terms  
+### 2. Codemagic 添加 Application
 
-## 本地更新后推送
+1. 打开 https://codemagic.io/apps → **Add application**  
+2. Git provider 选 **Other** → Next  
+3. Repository URL（SSH 格式，Codemagic 常用）：
+
+   ```text
+   ssh://git@ns.abdgame.com:2424/root/riji2.git
+   ```
+
+   若 2424 外网不通，改用 HTTP（见下一节）。
+
+4. Upload SSH **private key**：`~/.ssh/codemagic_riji2`（私钥，无密码）  
+5. Project type：选 **software** / 能识别 `codemagic.yaml` 的类型（或 Other）  
+6. **Finish: Add application**
+
+### 3. 或用 HTTP + Token（备用）
+
+1. GitLab → Preferences → Access Tokens  
+   - 创建 `read_repository`（或 `api`）的 Personal Access Token  
+2. Codemagic → Add application → **Other**  
+3. Repository URL：
+
+   ```text
+   http://ns.abdgame.com:8929/root/riji2.git
+   ```
+
+4. Username: 你的 GitLab 用户名（如 `root`）  
+5. Password: 粘贴 **Personal Access Token**（不要用登录密码）  
+6. Finish  
+
+---
+
+## 构建
+
+添加成功后：
+
+1. 打开应用 → **Start new build**  
+2. 先选工作流 **SoftDiary iOS Debug**（无需证书）  
+3. 确认机器能拉到仓库（若失败，检查防火墙是否放行 Codemagic IP，见官方 Firewall 说明）
+
+App Store IPA 工作流需先在 Codemagic 上传证书 / Profile（`com.softdiary.app`）。
+
+---
+
+## 防火墙注意
+
+若 `ns.abdgame.com` 仅内网可访问，Codemagic 云端拉不了代码。需：
+
+- 保证 **8929（HTTP）或 2424（SSH）** 对公网开放，或  
+- 按 Codemagic 文档把其出口 IP 加入白名单：  
+  https://docs.codemagic.io/getting-started/adding-apps/
+
+---
+
+## 本地推送更新
 
 ```bash
 cd "/Users/zhoujie/MyPoject/工具/马甲/空2"
 git add -A
-git commit -m "Update SoftDiary"
-git push origin main
+git commit -m "update"
+git push riji2 main
 ```
 
-推送后 Codemagic 可手动 Start build，或按 yaml 里配置的触发条件自动构建。
+---
+
+## Support URLs（App Store）
+
+- https://softdiary-support.454071867.workers.dev  
+- https://softdiary-support.454071867.workers.dev/privacy  
+- https://softdiary-support.454071867.workers.dev/terms  
