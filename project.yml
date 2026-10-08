@@ -5,6 +5,21 @@ options:
     iOS: "17.0"
   xcodeVersion: "16.0"
   createIntermediateGroups: true
+schemes:
+  SoftDiary:
+    build:
+      targets:
+        SoftDiary: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -26,6 +41,7 @@ targets:
     platform: iOS
     sources:
       - SoftDiary
+    scheme: {}
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.softdiary.app
