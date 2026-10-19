@@ -41,7 +41,7 @@ struct DiaryDetailView: View {
                                 .foregroundStyle(AppTheme.inkSoft)
 
                             Text(live.displayTitle)
-                                .font(.system(size: 28, weight: .bold, design: .rounded))
+                                .font(.system(size: 26, weight: .semibold, design: .serif))
                                 .foregroundStyle(AppTheme.ink)
                                 .multilineTextAlignment(.center)
 
@@ -84,7 +84,7 @@ struct DiaryDetailView: View {
                                 CharacterPortraitView(mood: .curious, pose: .wave, height: 52, showPlatform: false, isAnimated: false)
                                     .frame(width: 44, height: 56)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text("Prompt from then")
+                                    Text("Prompt that day")
                                         .font(AppTheme.captionFont)
                                         .foregroundStyle(AppTheme.inkSoft)
                                     Text(live.prompt)
@@ -95,20 +95,20 @@ struct DiaryDetailView: View {
                             }
                             .padding(14)
                             .background(
-                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                     .fill(Color.white.opacity(0.55))
                             )
                             .padding(.horizontal, 22)
                         }
 
                         Text(live.previewText)
-                            .font(.system(size: 17, weight: .regular, design: .rounded))
+                            .font(.system(size: 17, weight: .regular))
                             .foregroundStyle(AppTheme.ink)
                             .lineSpacing(8)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(22)
                             .background(
-                                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                                RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                     .fill(AppTheme.card)
                                     .shadow(color: live.mood.accent.opacity(0.16), radius: 14, y: 8)
                             )
@@ -129,7 +129,7 @@ struct DiaryDetailView: View {
 
                         if live.hasSketch {
                             VStack(alignment: .leading, spacing: 10) {
-                                Label("Hand sketch", systemImage: "paintbrush.pointed.fill")
+                                Label("Doodle", systemImage: "paintbrush.pointed.fill")
                                     .font(AppTheme.headlineFont)
                                     .foregroundStyle(AppTheme.ink)
                                 SketchPreviewImage(data: live.sketchData, cornerRadius: 26)
@@ -221,7 +221,7 @@ struct DiaryDetailView: View {
 private extension Text {
     func chip(color: Color, textColor: Color) -> some View {
         self
-            .font(.system(size: 12, weight: .bold, design: .rounded))
+            .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(textColor)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)

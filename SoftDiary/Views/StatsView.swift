@@ -10,7 +10,7 @@ struct StatsView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 20) {
-                Text("Mood Stats")
+                Text("Tally")
                     .font(AppTheme.titleFont)
                     .foregroundStyle(AppTheme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,16 +35,16 @@ struct StatsView: View {
             )
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Most often lately")
+                Text("Shows up a lot")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(AppTheme.inkSoft)
                 Text(topMood.title)
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .semibold, design: .serif))
                     .foregroundStyle(AppTheme.ink)
-                Text("\(store.entries.count) entries written")
+                Text("\(store.entries.count) pages")
                     .font(AppTheme.bodyFont)
                     .foregroundStyle(AppTheme.inkSoft)
-                Text("\(store.favoriteEntries.count) favorites")
+                Text("\(store.favoriteEntries.count) starred")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(topMood.accent)
             }
@@ -52,9 +52,12 @@ struct StatsView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(AppTheme.card)
-                .shadow(color: topMood.accent.opacity(0.18), radius: 12, y: 6)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
         )
     }
 
@@ -62,10 +65,10 @@ struct StatsView: View {
         HStack(spacing: 12) {
             CharacterPortraitView(mood: .sunny, pose: .cheer, height: 90, isAnimated: true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(store.currentStreak)-day streak")
+                Text("\(store.currentStreak) days in a row")
                     .font(AppTheme.headlineFont)
                     .foregroundStyle(AppTheme.ink)
-                Text(store.currentStreak > 0 ? "Your portrait is cheering you on!" : "Write today to start a streak")
+                Text(store.currentStreak > 0 ? "Not bad." : "Write today if you feel like it.")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(AppTheme.inkSoft)
             }
@@ -73,14 +76,18 @@ struct StatsView: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(AppTheme.mint.opacity(0.45))
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .fill(AppTheme.bubble)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
         )
     }
 
     private var moodBars: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Mood distribution")
+            Text("Breakdown")
                 .font(AppTheme.headlineFont)
                 .foregroundStyle(AppTheme.ink)
 
@@ -123,8 +130,12 @@ struct StatsView: View {
         }
         .padding(16)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(AppTheme.card)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
         )
     }
 
@@ -132,7 +143,7 @@ struct StatsView: View {
     private var favoriteSection: some View {
         if !store.favoriteEntries.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Favorite portrait journals")
+                Text("Starred pages")
                     .font(AppTheme.headlineFont)
                     .foregroundStyle(AppTheme.ink)
 
@@ -154,7 +165,7 @@ struct StatsView: View {
                             }
                             .padding(10)
                             .background(
-                                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                     .fill(entry.mood.softFill)
                             )
                         }

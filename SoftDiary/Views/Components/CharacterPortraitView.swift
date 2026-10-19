@@ -419,7 +419,7 @@ struct MoodPortraitPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Mood Portrait")
+            Text("Face")
                 .font(AppTheme.headlineFont)
                 .foregroundStyle(AppTheme.ink)
 

@@ -14,28 +14,26 @@ enum DiaryTag: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .life: return "Life"
-        case .study: return "Study"
+        case .life: return "Daily"
+        case .study: return "School"
         case .work: return "Work"
-        case .love: return "Crush"
-        case .travel: return "Out"
-        case .dream: return "Dream"
+        case .love: return "People"
+        case .travel: return "Outside"
+        case .dream: return "Ideas"
         case .food: return "Food"
-        case .random: return "Notes"
+        case .random: return "Misc"
         }
     }
 }
 
 enum WritingPrompt {
     static let all: [String] = [
-        "What moment do you want to keep today?",
-        "If your mood were weather, what would it be?",
-        "Say something kind to yourself.",
-        "Did any tiny luck find you today?",
-        "Which song matches how you feel now?",
-        "A note for tomorrow’s you: remember…",
-        "Something that made you laugh today.",
-        "Who or what are you thankful for today?"
+        "What did you eat?",
+        "Who got on your nerves?",
+        "Anything worth keeping?",
+        "Where did you go?",
+        "What are you putting off?",
+        "One thing that went okay."
     ]
 
     static func random() -> String {

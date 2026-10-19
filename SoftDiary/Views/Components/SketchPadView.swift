@@ -122,7 +122,7 @@ struct DiarySketchPad: View {
 
             toolRow
 
-            Text("Draw with your finger — saved with the portrait")
+            Text("Draw with a finger. Saved with the page.")
                 .font(AppTheme.captionFont)
                 .foregroundStyle(AppTheme.inkSoft)
         }
@@ -288,7 +288,7 @@ struct SketchFullscreenEditor: View {
                         .font(AppTheme.headlineFont)
                         .foregroundStyle(AppTheme.ink)
                     Spacer()
-                    Text("Doodle freely")
+                    Text("Doodle")
                         .font(AppTheme.titleFont)
                         .foregroundStyle(AppTheme.ink)
                     Spacer()

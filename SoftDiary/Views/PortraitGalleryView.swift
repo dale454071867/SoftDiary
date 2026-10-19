@@ -10,12 +10,12 @@ struct PortraitGalleryView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 20) {
-                Text("Portrait Gallery")
+                Text("Faces")
                     .font(AppTheme.titleFont)
                     .foregroundStyle(AppTheme.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text("Journal art uses portraits — not photo-library images")
+                Text("Pick a face, then write. Or just poke around.")
                     .font(AppTheme.bodyFont)
                     .foregroundStyle(AppTheme.inkSoft)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -26,13 +26,15 @@ struct PortraitGalleryView: View {
                 Button {
                     onWriteWith(mood, pose)
                 } label: {
-                    Label("Write with this portrait", systemImage: "pencil.line")
+                    Text("Write with this face")
                         .font(AppTheme.headlineFont)
-                        .foregroundStyle(AppTheme.ink)
+                        .foregroundStyle(Color(hex: 0xF7F3EB))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 16)
-                        .background(Capsule().fill(mood.outfitColor))
-                        .shadow(color: mood.accent.opacity(0.35), radius: 10, y: 5)
+                        .padding(.vertical, 14)
+                        .background(
+                            RoundedRectangle(cornerRadius: AppTheme.chipRadius, style: .continuous)
+                                .fill(AppTheme.ink)
+                        )
                 }
                 .buttonStyle(CartoonPressStyle())
 
@@ -49,50 +51,38 @@ struct PortraitGalleryView: View {
 
     private var stage: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [mood.softFill, Color.white.opacity(0.7)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .frame(height: 280)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .fill(AppTheme.card)
+                .frame(height: 260)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
-                        .stroke(Color.white.opacity(0.8), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                        .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
                 )
 
-            CharacterPortraitView(mood: mood, pose: pose, height: 210)
-                .scaleEffect(appear ? 1 : 0.8)
+            CharacterPortraitView(mood: mood, pose: pose, height: 200, isAnimated: false)
                 .opacity(appear ? 1 : 0)
 
             VStack {
                 Spacer()
-                HStack {
+                HStack(spacing: 10) {
                     Text(mood.title)
                         .font(AppTheme.captionFont)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(Color.white.opacity(0.75)))
+                        .foregroundStyle(AppTheme.inkSoft)
+                    Text("·")
+                        .foregroundStyle(AppTheme.inkSoft)
                     Text(pose.title)
                         .font(AppTheme.captionFont)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(mood.softFill))
+                        .foregroundStyle(AppTheme.inkSoft)
                 }
                 .padding(.bottom, 14)
             }
-            .frame(height: 280)
+            .frame(height: 260)
         }
-        .shadow(color: mood.accent.opacity(0.2), radius: 16, y: 8)
-        .animation(AppTheme.bouncy, value: mood)
-        .animation(AppTheme.bouncy, value: pose)
     }
 
     private var poseCatalog: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Pose catalog")
+            Text("All poses")
                 .font(AppTheme.headlineFont)
                 .foregroundStyle(AppTheme.ink)
 

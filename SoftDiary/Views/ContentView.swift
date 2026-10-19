@@ -17,12 +17,7 @@ struct ContentView: View {
                         showSplash = false
                     }
                 }
-                .transition(
-                    .asymmetric(
-                        insertion: .opacity,
-                        removal: .move(edge: .bottom).combined(with: .opacity)
-                    )
-                )
+                .transition(.opacity)
                 .zIndex(2)
             }
 
@@ -41,118 +36,90 @@ private struct LaunchSplash: View {
 
     @ObservedObject private var themeStore = ThemeStore.shared
     @State private var appear = false
-    @State private var floatUp = false
-    @State private var buttonPulse = false
     @State private var openedDocument: LegalDocument?
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [
-                    themeStore.skin.skyTop,
-                    themeStore.skin.lavender.opacity(0.45),
-                    themeStore.skin.skyBottom
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            themeStore.skin.skyTop
+                .ignoresSafeArea()
 
-            FloatingDecorationsLite(floatUp: floatUp, skin: themeStore.skin)
+            // Subtle margin line
+            GeometryReader { geo in
+                Path { path in
+                    path.move(to: CGPoint(x: 36, y: 0))
+                    path.addLine(to: CGPoint(x: 36, y: geo.size.height))
+                }
+                .stroke(themeStore.skin.accent.opacity(0.22), lineWidth: 1.5)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             VStack(spacing: 0) {
                 Spacer()
 
-                VStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 14) {
                     Image("BrandLogo")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 148, height: 148)
-                        .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                        .shadow(color: themeStore.skin.butter.opacity(0.55), radius: 16, y: 8)
-                        .scaleEffect(appear ? 1 : 0.72)
+                        .frame(width: 88, height: 88)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(AppTheme.ink.opacity(0.12), lineWidth: 1)
+                        )
                         .opacity(appear ? 1 : 0)
-                        .offset(y: floatUp ? -8 : 4)
 
                     Text("SoftDiary")
-                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .font(.system(size: 34, weight: .semibold, design: .serif))
                         .foregroundStyle(AppTheme.ink)
                         .opacity(appear ? 1 : 0)
-                        .offset(y: appear ? 0 : 16)
 
-                    Text("Collect every mood with portraits and doodles")
+                    Text("Private notebook.\nWrite when you feel like it.")
                         .font(AppTheme.bodyFont)
                         .foregroundStyle(AppTheme.inkSoft)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
+                        .fixedSize(horizontal: false, vertical: true)
                         .opacity(appear ? 1 : 0)
-                        .offset(y: appear ? 0 : 12)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 48)
 
                 Spacer()
 
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     Button(action: onEnter) {
-                        HStack(spacing: 10) {
-                            Text("Enter Journal")
-                                .font(.system(size: 18, weight: .bold, design: .rounded))
-                            Image(systemName: "arrow.right.circle.fill")
-                                .font(.system(size: 20, weight: .semibold))
-                        }
-                        .foregroundStyle(AppTheme.ink)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [themeStore.skin.butter, themeStore.skin.accent.opacity(0.85)],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                        )
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(Color.white.opacity(0.75), lineWidth: 1.5)
-                        )
-                        .shadow(color: themeStore.skin.butter.opacity(0.55), radius: buttonPulse ? 16 : 10, y: 6)
-                        .scaleEffect(buttonPulse ? 1.02 : 1)
+                        Text("Open")
+                            .font(.system(size: 17, weight: .semibold, design: .default))
+                            .foregroundStyle(Color(hex: 0xF7F3EB))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(AppTheme.ink)
+                            )
                     }
                     .buttonStyle(CartoonPressStyle())
-                    .padding(.horizontal, 36)
+                    .padding(.horizontal, 48)
 
                     agreementHint
-                        .padding(.horizontal, 28)
-
-                    Text("Tap to start today’s little note")
-                        .font(AppTheme.captionFont)
-                        .foregroundStyle(AppTheme.inkSoft.opacity(0.85))
+                        .padding(.horizontal, 40)
                 }
                 .opacity(appear ? 1 : 0)
-                .offset(y: appear ? 0 : 24)
-                .padding(.bottom, 40)
+                .padding(.bottom, 36)
             }
         }
         .sheet(item: $openedDocument) { document in
             AgreementDocumentView(document: document)
         }
         .onAppear {
-            withAnimation(AppTheme.bouncy) {
+            withAnimation(.easeOut(duration: 0.35)) {
                 appear = true
-            }
-            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
-                floatUp = true
-            }
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                buttonPulse = true
             }
         }
     }
 
     private var agreementHint: some View {
         VStack(spacing: 6) {
-            Text("By entering, you agree to the")
+            Text("Opening means you agree to the")
                 .font(AppTheme.captionFont)
                 .foregroundStyle(AppTheme.inkSoft)
 
@@ -160,7 +127,7 @@ private struct LaunchSplash: View {
                 Button {
                     openedDocument = .userAgreement
                 } label: {
-                    Text("Terms of Use")
+                    Text("Terms")
                         .font(AppTheme.captionFont.weight(.semibold))
                         .foregroundStyle(themeStore.skin.accent)
                 }
@@ -173,7 +140,7 @@ private struct LaunchSplash: View {
                 Button {
                     openedDocument = .privacyPolicy
                 } label: {
-                    Text("Privacy Policy")
+                    Text("Privacy")
                         .font(AppTheme.captionFont.weight(.semibold))
                         .foregroundStyle(themeStore.skin.accent)
                 }
@@ -182,37 +149,6 @@ private struct LaunchSplash: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-    }
-}
-
-private struct FloatingDecorationsLite: View {
-    var floatUp: Bool
-    var skin: AppSkin
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Circle()
-                    .fill(skin.butter.opacity(0.45))
-                    .frame(width: 120, height: 120)
-                    .blur(radius: 2)
-                    .position(x: geo.size.width * 0.82, y: geo.size.height * 0.14)
-                    .offset(y: floatUp ? -10 : 6)
-
-                Circle()
-                    .fill(skin.mint.opacity(0.35))
-                    .frame(width: 160, height: 160)
-                    .blur(radius: 8)
-                    .position(x: geo.size.width * 0.12, y: geo.size.height * 0.72)
-
-                CloudBlob()
-                    .fill(Color.white.opacity(0.5))
-                    .frame(width: 130, height: 64)
-                    .position(x: geo.size.width * 0.22, y: geo.size.height * 0.18)
-                    .offset(x: floatUp ? 8 : -6)
-            }
-        }
-        .allowsHitTesting(false)
     }
 }
 

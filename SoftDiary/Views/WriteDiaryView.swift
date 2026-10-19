@@ -55,7 +55,7 @@ struct WriteDiaryView: View {
                         }
                         .padding(16)
                         .background(
-                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                 .fill(AppTheme.card)
                         )
 
@@ -135,7 +135,7 @@ struct WriteDiaryView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(mood.softFill)
         )
     }
@@ -146,7 +146,7 @@ struct WriteDiaryView: View {
                 .frame(width: 48, height: 60)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Writing prompt")
+                Text("Optional prompt")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(AppTheme.inkSoft)
                 Text(prompt)
@@ -167,7 +167,7 @@ struct WriteDiaryView: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(Color.white.opacity(0.65))
         )
     }
@@ -183,10 +183,10 @@ struct WriteDiaryView: View {
                 Text("Title")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(AppTheme.inkSoft)
-                TextField("Give today a little name", text: $title)
+                TextField("Title, or leave blank", text: $title)
                     .font(AppTheme.headlineFont)
                     .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.75)))
+                    .background(RoundedRectangle(cornerRadius: AppTheme.chipRadius, style: .continuous).fill(Color.white.opacity(0.75)))
                     .focused($focusedField, equals: .title)
             }
 
@@ -199,11 +199,11 @@ struct WriteDiaryView: View {
                     .frame(minHeight: 150)
                     .padding(12)
                     .scrollContentBackground(.hidden)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.white.opacity(0.75)))
+                    .background(RoundedRectangle(cornerRadius: AppTheme.chipRadius, style: .continuous).fill(Color.white.opacity(0.75)))
                     .focused($focusedField, equals: .content)
                     .overlay(alignment: .topLeading) {
                         if content.isEmpty {
-                            Text("Write something — photos and voice notes welcome~")
+                            Text("Type here. Add a photo or doodle if you want.")
                                 .font(AppTheme.bodyFont)
                                 .foregroundStyle(AppTheme.inkSoft.opacity(0.7))
                                 .padding(.horizontal, 18)
@@ -215,9 +215,9 @@ struct WriteDiaryView: View {
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(AppTheme.card)
-                .shadow(color: mood.accent.opacity(0.15), radius: 16, y: 8)
+                
         )
     }
 

@@ -118,49 +118,31 @@ final class DiaryStore: ObservableObject {
     private func seedDemoIfNeeded() {
         let calendar = Calendar.current
         let today = Date()
+        // Intentionally uneven / unfinished — reads like a real notebook, not product demo copy
         entries = [
-            DiaryEntry(
-                date: today,
-                mood: .sunny,
-                title: "Such a sunny day",
-                content: "On my walk I saw an orange kitten blink at me. The whole world felt softer for a second.",
-                tags: [.life, .random],
-                pose: .cheer,
-                prompt: "What moment do you want to keep today?"
-            ),
             DiaryEntry(
                 date: calendar.date(byAdding: .day, value: -1, to: today) ?? today,
                 mood: .curious,
-                title: "Want to build a little app",
-                content: "The UI should feel cute, the motion should bounce, and journaling itself should feel joyful.",
-                isFavorite: true,
-                tags: [.dream, .work],
-                pose: .wave,
-                prompt: "A note for tomorrow’s you: remember…"
-            ),
-            DiaryEntry(
-                date: calendar.date(byAdding: .day, value: -2, to: today) ?? today,
-                mood: .sleepy,
-                title: "Nap plan: success",
-                content: "The pillow was too perfect. Even my portrait looked ready for a snooze.",
-                tags: [.life],
-                pose: .sleep
+                title: "",
+                content: "left my charger at the office again. third time this month. I’m an idiot.",
+                tags: [.work],
+                pose: .shy
             ),
             DiaryEntry(
                 date: calendar.date(byAdding: .day, value: -3, to: today) ?? today,
-                mood: .calm,
-                title: "Quiet evening",
-                content: "Made hot cocoa and tucked today’s feelings gently into a little box.",
-                tags: [.life, .food],
-                pose: .sit,
-                prompt: "Say something kind to yourself."
+                mood: .sunny,
+                title: "market",
+                content: "tomatoes were weirdly cheap. bought too many. made eggs.",
+                isFavorite: true,
+                tags: [.food, .life],
+                pose: .idle
             ),
             DiaryEntry(
-                date: calendar.date(byAdding: .day, value: -5, to: today) ?? today,
+                date: calendar.date(byAdding: .day, value: -6, to: today) ?? today,
                 mood: .rainy,
-                title: "Rain is okay too",
-                content: "Walking under an umbrella, the puddles held a wobbly whole sky.",
-                tags: [.travel],
+                title: "???",
+                content: "didn’t really do anything. scrolling. then felt bad about scrolling. classic.",
+                tags: [.random],
                 pose: .sit
             )
         ]

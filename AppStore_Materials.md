@@ -4,7 +4,7 @@
 > Bundle ID: `com.softdiary.app`  
 > Language: English (UI)  
 > Platform: iOS 17.0+  
-> Version: 1.0.0
+> Version: 1.0.2
 
 ---
 
@@ -13,24 +13,24 @@
 | Field | Value |
 |------|--------|
 | App Name | SoftDiary |
-| Subtitle (30 chars) | Cute journal with portraits |
+| Subtitle (30 chars) | Diary with little faces |
 | Primary Category | Lifestyle |
-| Secondary Category | Health & Fitness（可选） / Productivity（可选） |
+| Secondary Category | Productivity（可选） |
 | Content Rights | Does not contain third-party content you don’t own |
 | Age Rating | 4+（无限制内容） |
-| Price | Free（后续可加 IAP） |
+| Price | Free |
 
 **Subtitle alternatives（≤30）**
-- Mood journal & doodles
-- Portrait diary & sketches
-- Soft daily mood notes
+- Private notes on your phone
+- Notebook + doodles + photos
+- Write a page, stick a face
 
 ---
 
 ## 2. Promotional Text (170 chars)
 
 ```
-SoftDiary is a cute local journal: mood portraits, doodles, photos, voice notes, themes, lock, and export — all on your device.
+A small notebook on your phone. Write a page, pick a face, doodle or snap a photo if you want. No account. Stays on device.
 ```
 
 ---
@@ -38,29 +38,22 @@ SoftDiary is a cute local journal: mood portraits, doodles, photos, voice notes,
 ## 3. Description (App Store)
 
 ```
-SoftDiary is a soft, cartoon-style journal for everyday feelings.
+SoftDiary is a small personal notebook for iPhone.
 
-Capture your day with mood portraits, doodles, photos, and voice notes. Browse by calendar, see mood stats, lock your journal, switch cute themes, and export entries when you want to share or keep a backup.
+Write whatever you want — a sentence, a rant, what you ate. You can stick a little face on the page, doodle, add a photo, or record a short voice clip. Flip back by day, peek at simple stats, lock it with a passcode if you like, and export text when you need a backup.
 
-FEATURES
-• Write journal entries with title, body, tags, and writing prompts
-• Mood portraits with 6 poses (Idle, Wave, Cheer, Shy, Sit, Sleep)
-• Draw doodles with colors, brush sizes, and eraser
-• Add photos from Library or Camera
-• Record voice notes and play them back
-• Search, filter by mood / tag / favorites
-• Calendar view for daily entries
-• Mood stats, streaks, and favorites wall
-• Portrait gallery to preview poses and jump into writing
-• App lock with 4-digit PIN and Face ID / Touch ID
-• 6 theme skins
-• Export one entry (card / text) or all entries as a text file
-• Fully local storage — no account required
+What you can do
+• Write pages with a title and tags
+• Pick a face and pose for the day
+• Doodle, add photos, or record audio
+• Search and filter
+• See pages on a calendar
+• Optional passcode + Face ID
+• A few color themes
+• Export pages as text
 
-PRIVACY FIRST
-Your journals, photos, doodles, and voice notes stay on your device by default. SoftDiary only uses Camera, Photos, Microphone, and Face ID when you choose those features.
-
-Start a gentle daily habit with SoftDiary.
+No account. No feed. Notes stay on your phone unless you export them yourself.
+Camera, Photos, Microphone, and Face ID are only used when you turn those features on.
 ```
 
 ---
@@ -68,47 +61,99 @@ Start a gentle daily habit with SoftDiary.
 ## 4. Keywords (100 chars, comma-separated, no spaces after commas if you want to save chars)
 
 ```
-journal,diary,mood,portrait,doodle,sketch,voice,notes,calendar,lock,theme,cute,local,habits
-```
-
-（实际粘贴时注意总长度 ≤100，可按需删减：`habits` / `cute` / `theme`）
-
-Suggested trimmed set:
-```
-journal,diary,mood,portrait,doodle,voice,notes,calendar,lock,theme,cute,local
+journal,diary,notebook,notes,mood,doodle,sketch,voice,calendar,lock,local,private
 ```
 
 ---
 
-## 5. What’s New (1.0.0)
+## 5. What’s New (1.0.2)
 
 ```
-Welcome to SoftDiary 1.0!
-
-• Mood portraits and poses
-• Doodles, photos, and voice notes
-• Calendar, stats, and favorites
-• Themes, PIN / Face ID lock, and export
-• Fully local journaling
+Looks more like a paper notebook: quieter colors, less bounce, plain English. Still local-only — no account.
 ```
 
 ---
 
 ## 6. App Review Notes（给审核看）
 
+### 6A. Reply to “limited App Review history” request（可直接粘贴）
+
+> 视频链接请保持「Anyone with the link can view」。若审核打不开 Drive，可改传到公开网页或 Resolution Center 附件。
+
 ```
-SoftDiary is a local journal app. No login is required.
+Hello App Review Team,
 
-Test tips:
-1. On launch, tap “Enter Journal”. Terms/Privacy links are available on the splash screen.
-2. Tap “Write Journal” on Home to create an entry.
-3. Optional features needing permission:
-   - Photos / Camera: add images to an entry
-   - Microphone: record a voice note
-   - Face ID: enable App Lock in Settings, then set a 4-digit PIN and turn on biometrics
-4. All journal data is stored locally on device.
+Thank you for your message. SoftDiary is ready for review. Please find the requested information below. We have also added this information to the App Review Information Notes field for future submissions.
 
-Demo content may appear on first launch for preview; it can be deleted by the user.
+1) Screen recording (physical device)
+Demo video (starts at app launch and shows the typical user flow):
+https://drive.google.com/file/d/1iwVCH1QQoRBibV5d6aHFdJm2LtTberj5/view?usp=sharing
+
+The recording demonstrates:
+- Launching SoftDiary and entering the journal
+- Creating / viewing journal entries with mood portraits
+- Optional media (doodle / photo / voice) and browsing (Home / Calendar / Stats)
+- Local-only usage with no account registration
+
+There is no account registration, login, or account deletion in this version.
+There is no user-generated social feed, reporting/blocking flow, or paid content / IAP in this version.
+
+2) Purpose and target audience
+SoftDiary is a cute, cartoon-style personal journal for iPhone.
+Purpose: help users capture daily feelings with mood portraits, short text, doodles, photos, and voice notes, then browse them by calendar and simple mood stats.
+Target audience: individuals who want a gentle, private journaling habit (general consumers / lifestyle).
+Problem solved: many journals feel cold or require accounts; SoftDiary provides a friendly local diary experience without sign-up.
+Value: private on-device journaling, mood portraits/poses, creative media, calendar/stats, optional PIN/Face ID lock, and export — without requiring a network account.
+
+3) Setup and how to access main features
+No login credentials are required. No sample account is needed.
+
+How to test:
+1. Install and launch SoftDiary.
+2. Review Terms/Privacy links on the splash if desired, then tap Open notebook.
+3. On Home, tap Write / New page to create an entry (title, body, tags, face/pose).
+4. Optionally add a doodle, photo (Library/Camera), or voice note (Microphone permission when used).
+5. Use Calendar / Stats / Portrait Gallery tabs to browse.
+6. In Settings: switch themes; optionally enable App Lock (4-digit PIN + Face ID/Touch ID).
+7. Export an entry or all entries from the available export actions.
+
+Demo/sample entries may appear on first launch for preview and can be deleted by the user.
+All journal data is stored locally on the device.
+
+4) External services / tools / platforms used for core functionality
+Core journaling features do not depend on third-party backend services. SoftDiary does not use cloud sync, authentication providers, payment processors, ads, analytics SDKs, or AI APIs for core functionality in this version.
+
+Optional on-device system frameworks only when the user chooses related features:
+- Camera / Photo Library / Microphone (media attachments)
+- LocalAuthentication (Face ID / Touch ID for optional app lock)
+
+Public web pages (legal/support only; not required to use the app):
+- Support: https://softdiary-support.454071867.workers.dev
+- Privacy: https://softdiary-support.454071867.workers.dev/privacy
+- Terms: https://softdiary-support.454071867.workers.dev/terms
+
+5) Regional differences
+The app functions consistently across all regions. There are no region-specific feature locks, content catalogs, or geo-restricted services in this version. UI language is English.
+
+6) Regulated industry / protected third-party material
+SoftDiary is not a medical device and is not intended to diagnose or treat medical conditions. It is a personal lifestyle journal.
+It does not include protected third-party licensed media libraries that require special credentials. Mood portraits are original in-app artwork (code-drawn), not third-party photo packs.
+No industry license or authorization documentation is applicable for this version.
+
+Please let us know if you need any additional details. Thank you for reviewing SoftDiary.
+
+Best regards,
+SoftDiary Team
+```
+
+### 6B. Short Notes（App Review Information 里可同步粘贴精简版）
+
+```
+SoftDiary is a local personal journal. No login / no IAP / no social UGC.
+Demo video: https://drive.google.com/file/d/1iwVCH1QQoRBibV5d6aHFdJm2LtTberj5/view?usp=sharing
+Test: Launch → Open notebook → Write / New page → optional photo/voice → Days/Stats → More (colors / optional PIN+Face ID).
+Data stays on device. Support/Privacy/Terms: https://softdiary-support.454071867.workers.dev
+Works the same in all regions. Not a regulated medical/finance product.
 ```
 
 ---
@@ -148,11 +193,11 @@ Privacy Policy & Terms: in-app (Settings + splash links).
 
 | # | Screen | Caption |
 |---|--------|---------|
-| 1 | Home + write card | Soft days, soft notes |
-| 2 | Write entry + mood portrait | Pick a mood portrait |
-| 3 | Doodle / photos / voice | Draw, snap, or speak |
-| 4 | Calendar | Relive days on the calendar |
-| 5 | Stats / themes / lock | Themes, lock, and insights |
+| 1 | Home + entry card | Your pages |
+| 2 | Write entry + face | Stick a face on the day |
+| 3 | Doodle / photos / voice | Draw or snap if you want |
+| 4 | Calendar | Flip back by day |
+| 5 | Stats / themes / lock | Colors, lock, export |
 
 Caption tips: ≤30–40 characters, English, no competitor names.
 
@@ -192,10 +237,10 @@ Caption tips: ≤30–40 characters, English, no competitor names.
 ## 11. One-line Pitch（可选）
 
 English:  
-**SoftDiary — a cute local journal with mood portraits, doodles, photos, and voice notes.**
+**SoftDiary — a small notebook on your phone. Write a page, stick a face.**
 
 中文备忘（不上架文案，仅你自己用）：  
-**SoftDiary：卡通风本地日记，立绘心情 + 涂鸦 + 照片 + 语音。**
+**SoftDiary：手机上的小本子，写一页，贴个脸。**
 
 ---
 

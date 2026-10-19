@@ -12,23 +12,23 @@ enum CharacterPose: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .idle: return "Idle"
-        case .wave: return "Wave"
-        case .cheer: return "Cheer"
-        case .shy: return "Shy"
+        case .idle: return "Standing"
+        case .wave: return "Hi"
+        case .cheer: return "Yay"
+        case .shy: return "Hide"
         case .sit: return "Sit"
-        case .sleep: return "Sleep"
+        case .sleep: return "Zzz"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .idle: return "Quietly standing by"
-        case .wave: return "Saying hello today"
-        case .cheer: return "Celebrating good vibes"
-        case .shy: return "Feeling a little shy"
-        case .sit: return "Sitting down to chat"
-        case .sleep: return "Taking a tiny nap"
+        case .idle: return "Just standing"
+        case .wave: return "Quick hello"
+        case .cheer: return "A bit loud"
+        case .shy: return "Half behind hands"
+        case .sit: return "On the floor"
+        case .sleep: return "Eyes closed"
         }
     }
 }

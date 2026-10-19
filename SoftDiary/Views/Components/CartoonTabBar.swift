@@ -7,36 +7,30 @@ enum AppTab: Hashable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Journal"
-        case .calendar: return "Calendar"
-        case .stats: return "Moods"
-        case .gallery: return "Poses"
-        case .settings: return "Settings"
+        case .home: return "Pages"
+        case .calendar: return "Days"
+        case .stats: return "Stats"
+        case .gallery: return "Faces"
+        case .settings: return "More"
         }
     }
 
     var icon: String {
         switch self {
-        case .home: return "book.fill"
+        case .home: return "book.closed"
         case .calendar: return "calendar"
-        case .stats: return "heart.fill"
-        case .gallery: return "face.smiling.fill"
-        case .settings: return "gearshape.fill"
+        case .stats: return "chart.bar"
+        case .gallery: return "face.smiling"
+        case .settings: return "ellipsis"
         }
     }
 
     var tint: Color {
-        switch self {
-        case .home: return Color(hex: 0xFFB347)
-        case .calendar: return Color(hex: 0x7EC8E3)
-        case .stats: return Color(hex: 0xFF8A80)
-        case .gallery: return Color(hex: 0xC9A0FF)
-        case .settings: return Color(hex: 0xA0A8B8)
-        }
+        AppTheme.ink
     }
 
     var soft: Color {
-        tint.opacity(0.22)
+        AppTheme.butter.opacity(0.55)
     }
 }
 
@@ -45,54 +39,30 @@ struct CartoonTabBar: View {
     @ObservedObject private var themeStore = ThemeStore.shared
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(AppTab.allCases) { tab in
                 CartoonTabItem(
                     tab: tab,
                     isSelected: selection == tab
                 ) {
-                    withAnimation(AppTheme.bouncy) {
+                    withAnimation(AppTheme.softSpring) {
                         selection = tab
                     }
                 }
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 6)
         .background {
-            Capsule(style: .continuous)
-                .fill(.ultraThinMaterial)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.92),
-                                    themeStore.skin.skyBottom.opacity(0.88)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                )
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(hex: 0xFFFCF7).opacity(0.96))
                 .overlay(
-                    Capsule(style: .continuous)
-                        .stroke(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.95),
-                                    themeStore.skin.lavender.opacity(0.55)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1.5
-                        )
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(AppTheme.ink.opacity(0.1), lineWidth: 1)
                 )
-                .shadow(color: themeStore.skin.lavender.opacity(0.22), radius: 18, y: 8)
-                .shadow(color: Color.black.opacity(0.06), radius: 8, y: 3)
+                .shadow(color: Color.black.opacity(0.06), radius: 10, y: 4)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 2)
         .id(themeStore.skin.id)
@@ -104,56 +74,29 @@ private struct CartoonTabItem: View {
     let isSelected: Bool
     let action: () -> Void
 
-    @State private var bounce = false
-
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
-                ZStack {
-                    if isSelected {
-                        Capsule(style: .continuous)
-                            .fill(tab.soft)
-                            .frame(width: 48, height: 30)
-                            .overlay(
-                                Capsule(style: .continuous)
-                                    .stroke(tab.tint.opacity(0.45), lineWidth: 1.2)
-                            )
-                            .scaleEffect(bounce ? 1.05 : 1)
-                    }
-
-                    Image(systemName: tab.icon)
-                        .font(.system(size: isSelected ? 15 : 14, weight: .bold))
-                        .foregroundStyle(isSelected ? tab.tint : AppTheme.inkSoft.opacity(0.75))
-                        .offset(y: isSelected && bounce ? -1 : 0)
-                        .symbolEffect(.bounce, value: isSelected)
-                }
-                .frame(height: 30)
+            VStack(spacing: 4) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 15, weight: isSelected ? .semibold : .regular))
+                    .foregroundStyle(isSelected ? AppTheme.ink : AppTheme.inkSoft.opacity(0.75))
+                    .frame(height: 22)
 
                 Text(tab.title)
-                    .font(.system(size: 10, weight: isSelected ? .bold : .medium, design: .rounded))
+                    .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(isSelected ? AppTheme.ink : AppTheme.inkSoft.opacity(0.8))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
 
-                Circle()
-                    .fill(isSelected ? tab.tint : Color.clear)
-                    .frame(width: 4, height: 4)
-                    .scaleEffect(isSelected ? 1 : 0.2)
+                Rectangle()
+                    .fill(isSelected ? AppTheme.accent : Color.clear)
+                    .frame(width: 14, height: 2)
+                    .cornerRadius(1)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 2)
+            .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
-        .buttonStyle(CartoonPressStyle())
-        .onChange(of: isSelected) { _, selected in
-            guard selected else { return }
-            bounce = false
-            withAnimation(AppTheme.bouncy) {
-                bounce = true
-            }
-        }
-        .onAppear {
-            if isSelected { bounce = true }
-        }
+        .buttonStyle(.plain)
     }
 }

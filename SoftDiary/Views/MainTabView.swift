@@ -30,7 +30,7 @@ struct MainTabView: View {
                 .environmentObject(store)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-                .presentationCornerRadius(32)
+                .presentationCornerRadius(16)
                 .onDisappear {
                     pendingMood = nil
                     pendingPose = nil

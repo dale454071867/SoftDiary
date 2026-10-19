@@ -17,7 +17,7 @@ struct SettingsView: View {
             VStack(spacing: 18) {
                 header
 
-                sectionCard(title: "Theme Skins") {
+                sectionCard(title: "Colors") {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                         ForEach(AppSkin.allCases) { skin in
                             Button {
@@ -45,11 +45,11 @@ struct SettingsView: View {
                                 }
                                 .padding(12)
                                 .background(
-                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                         .fill(themeStore.skin == skin ? skin.butter.opacity(0.45) : Color.white.opacity(0.55))
                                 )
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                                         .stroke(themeStore.skin == skin ? skin.accent.opacity(0.55) : Color.clear, lineWidth: 1.5)
                                 )
                             }
@@ -102,7 +102,7 @@ struct SettingsView: View {
                         exportAll()
                     } label: {
                         settingsLabel(
-                            "Export all entries",
+                            "Export all pages",
                             subtitle: "Create a text file to share to Files or Notes",
                             icon: "square.and.arrow.up"
                         )
@@ -164,9 +164,9 @@ struct SettingsView: View {
         HStack {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Settings")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .font(.system(size: 28, weight: .semibold, design: .serif))
                     .foregroundStyle(AppTheme.ink)
-                Text("Skins · Passcode · Export")
+                Text("Colors, lock, export")
                     .font(AppTheme.captionFont)
                     .foregroundStyle(AppTheme.inkSoft)
             }
@@ -190,7 +190,7 @@ struct SettingsView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(AppTheme.card)
         )
     }

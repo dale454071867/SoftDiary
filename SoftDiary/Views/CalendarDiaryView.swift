@@ -72,7 +72,7 @@ struct CalendarDiaryView: View {
             }
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                     .fill(AppTheme.card)
             )
         }
@@ -92,7 +92,7 @@ struct CalendarDiaryView: View {
                 } label: {
                     VStack(spacing: 2) {
                         Text("\(calendar.component(.day, from: day))")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(selected ? AppTheme.ink : AppTheme.inkSoft)
 
                         if let mood {
@@ -133,7 +133,7 @@ struct CalendarDiaryView: View {
                 Text(dayTitle)
                     .font(AppTheme.headlineFont)
                     .foregroundStyle(AppTheme.ink)
-                Text(entries.isEmpty ? "No portrait journal for this day" : "\(entries.count) entries · tap a card")
+                Text(entries.isEmpty ? "Nothing written this day" : "\(entries.count) pages · tap one")
                     .font(AppTheme.bodyFont)
                     .foregroundStyle(AppTheme.inkSoft)
                 if let first = entries.first {
@@ -146,7 +146,7 @@ struct CalendarDiaryView: View {
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(Color.white.opacity(0.6))
         )
     }

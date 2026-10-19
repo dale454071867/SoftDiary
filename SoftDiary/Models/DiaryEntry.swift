@@ -100,7 +100,7 @@ struct DiaryEntry: Identifiable, Codable, Equatable, Hashable {
             if hasPhotos { return "A little photo" }
             if hasAudio { return "A voice note" }
             if hasSketch { return "A doodle" }
-            return "An empty day"
+            return "Untitled"
         }
         return String(preview.prefix(18))
     }

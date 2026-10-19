@@ -4,8 +4,6 @@ struct DiaryCardView: View {
     let entry: DiaryEntry
     var appearDelay: Double = 0
 
-    @State private var appeared = false
-
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US")
@@ -14,15 +12,15 @@ struct DiaryCardView: View {
     }()
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             CharacterPortraitView(
                 mood: entry.mood,
                 pose: entry.pose,
-                height: 108,
-                showPlatform: true,
+                height: 96,
+                showPlatform: false,
                 isAnimated: false
             )
-            .frame(width: 92, height: 120)
+            .frame(width: 78, height: 104)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
@@ -31,16 +29,13 @@ struct DiaryCardView: View {
                         .foregroundStyle(AppTheme.inkSoft)
                     Spacer()
                     if entry.isFavorite {
-                        Image(systemName: "heart.fill")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Color(hex: 0xFF8A80))
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 11))
+                            .foregroundStyle(AppTheme.accent)
                     }
                     Text(entry.mood.title)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(entry.mood.accent)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(entry.mood.softFill))
                 }
 
                 Text(entry.displayTitle)
@@ -53,62 +48,45 @@ struct DiaryCardView: View {
                     .foregroundStyle(AppTheme.inkSoft)
                     .lineLimit(2)
 
-                HStack(spacing: 4) {
+                HStack(spacing: 8) {
                     ForEach(entry.tags.prefix(2)) { tag in
                         Text(tag.title)
-                            .font(.system(size: 10, weight: .medium, design: .rounded))
+                            .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(AppTheme.inkSoft)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(Color.white.opacity(0.7)))
                     }
-                    Text(entry.pose.title)
-                        .font(.system(size: 10, weight: .medium, design: .rounded))
-                        .foregroundStyle(entry.mood.accent)
                     if entry.hasPhotos {
-                        Label("Pic", systemImage: "photo")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color(hex: 0x2E8B6A))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(AppTheme.mint.opacity(0.75)))
+                        Text("photo")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(AppTheme.inkSoft)
                     }
                     if entry.hasAudio {
-                        Label("Audio", systemImage: "mic.fill")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color(hex: 0x7B5EA7))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(AppTheme.lavender.opacity(0.75)))
+                        Text("audio")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(AppTheme.inkSoft)
                     }
                     if entry.hasSketch {
-                        Label("Draw", systemImage: "scribble.variable")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundStyle(Color(hex: 0xFF8A80))
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(Color(hex: 0xFFCDD2).opacity(0.75)))
+                        Text("doodle")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(AppTheme.inkSoft)
                     }
                 }
             }
         }
         .padding(14)
         .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
                 .fill(AppTheme.card)
-                .shadow(color: entry.mood.accent.opacity(0.18), radius: 14, y: 8)
         )
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.white.opacity(0.7), lineWidth: 1)
-        )
-        .scaleEffect(appeared ? 1 : 0.92)
-        .opacity(appeared ? 1 : 0)
-        .offset(y: appeared ? 0 : 18)
-        .onAppear {
-            withAnimation(AppTheme.softSpring.delay(appearDelay)) {
-                appeared = true
-            }
+        .overlay(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 1)
+                .fill(entry.mood.accent.opacity(0.55))
+                .frame(width: 3)
+                .padding(.vertical, 12)
+                .padding(.leading, 4)
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: AppTheme.cardRadius, style: .continuous)
+                .stroke(AppTheme.ink.opacity(0.08), lineWidth: 1)
+        )
     }
 }
