@@ -12,6 +12,7 @@ struct SoftDiaryApp: App {
                 .environmentObject(store)
                 .environmentObject(lockStore)
                 .preferredColorScheme(.light)
+                .background(Color(hex: 0xF4EFE6).ignoresSafeArea())
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background {
                         lockStore.lockIfNeeded()

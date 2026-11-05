@@ -1,9 +1,12 @@
 {
   "name": "softdiary-support",
   "private": true,
+  "type": "module",
   "scripts": {
-    "deploy": "mkdir -p pages-out && cp src/index.js pages-out/_worker.js && printf '%s\\n' '<\\!doctype html><meta charset=\"utf-8\"><title>SoftDiary</title>' > pages-out/index.html && wrangler pages deploy pages-out --project-name=softdiary-support --commit-dirty=true",
-    "dev": "wrangler dev",
+    "build": "mkdir -p pages-out && npx --yes esbuild@0.25.0 src/index.js --bundle --format=esm --platform=neutral --outfile=pages-out/_worker.js && printf '%s\\n' '<!doctype html><meta charset=\"utf-8\"><title>SoftDiary</title>' > pages-out/index.html",
+    "deploy": "npm run build && wrangler pages deploy pages-out --project-name=softdiary-support --commit-dirty=true",
+    "dev": "wrangler pages dev pages-out --project-name=softdiary-support",
+    "dev:build": "npm run build && npm run dev",
     "deploy:worker": "wrangler deploy"
   },
   "devDependencies": {

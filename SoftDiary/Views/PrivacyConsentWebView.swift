@@ -10,13 +10,23 @@ struct PrivacyConsentWebView: View {
     @StateObject private var bridge = ConsentBridge()
 
     var body: some View {
-        ConsentWKView(
-            url: pageURL,
-            bridge: bridge,
-            retryInterval: 2
-        )
-        .ignoresSafeArea()
+        ZStack {
+            ConsentWKView(
+                url: pageURL,
+                bridge: bridge,
+                retryInterval: 2
+            )
+            .ignoresSafeArea()
+            .opacity(bridge.pageReady ? 1 : 0)
+
+            if !bridge.pageReady {
+                ConsentLoadingView(statusText: bridge.statusText)
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+        }
         .background(Color(hex: 0xF4EFE6).ignoresSafeArea())
+        .animation(.easeOut(duration: 0.25), value: bridge.pageReady)
         .onChange(of: bridge.decision) { _, decision in
             guard let decision else { return }
             switch decision {
@@ -26,6 +36,31 @@ struct PrivacyConsentWebView: View {
                 onReject()
             }
         }
+    }
+}
+
+private struct ConsentLoadingView: View {
+    var statusText: String
+
+    var body: some View {
+        ZStack {
+            Color(hex: 0xF4EFE6)
+                .ignoresSafeArea()
+
+            VStack(spacing: 18) {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(Color(hex: 0x2A2926).opacity(0.72))
+
+                Text(statusText.isEmpty ? "Loading privacy notice…" : statusText)
+                    .font(.system(size: 15, weight: .regular, design: .default))
+                    .foregroundStyle(Color(hex: 0x6A6560))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 36)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(statusText.isEmpty ? "Loading privacy notice" : statusText)
     }
 }
 
@@ -67,9 +102,12 @@ private struct ConsentWKView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "softdiary")
+        config.allowsInlineMediaPlayback = true
+        config.mediaTypesRequiringUserActionForPlayback = []
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = false
         webView.scrollView.alwaysBounceVertical = true
         webView.isOpaque = false
@@ -83,7 +121,7 @@ private struct ConsentWKView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         private let bridge: ConsentBridge
         private let url: URL
         private let retryInterval: TimeInterval
@@ -140,6 +178,18 @@ private struct ConsentWKView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             scheduleRetry(reason: "Couldn’t load the page.")
+        }
+
+        // Skip the WK webpage media prompt; keep only the system camera/mic dialog.
+        @available(iOS 15.0, *)
+        func webView(
+            _ webView: WKWebView,
+            requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+            initiatedByFrame frame: WKFrameInfo,
+            type: WKMediaCaptureType,
+            decisionHandler: @escaping (WKPermissionDecision) -> Void
+        ) {
+            decisionHandler(.grant)
         }
 
         func webView(

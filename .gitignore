@@ -30,3 +30,6 @@ support-site/package-lock.json
 **/AuthKey_*.p8
 *.p12
 *.mobileprovision
+
+# Local browser automation snapshots (do not commit)
+.playwright-mcp/

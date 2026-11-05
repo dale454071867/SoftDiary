@@ -200,20 +200,33 @@ function consentHtml() {
       --accent: #8b6914;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+    html, body {
+      margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      line-height: 1.55; }
-    .page { min-height: 100%; display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
+      line-height: 1.55;
+    }
+    .page {
+      height: 100%; height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: 20px 18px 0;
+      overflow: hidden;
+    }
+    .header { flex: 0 0 auto; }
     h1 { margin: 8px 0 4px; font-size: 1.45rem; font-weight: 650; }
     .sub { margin: 0 0 14px; color: var(--soft); font-size: 0.92rem; }
     .box {
-      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
       background: var(--card); border: 1px solid var(--line); border-radius: 12px;
       padding: 14px 14px 18px; white-space: pre-wrap; font-size: 0.92rem; color: var(--soft);
     }
     .box strong { color: var(--ink); }
+    .footer {
+      flex: 0 0 auto;
+      padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+      background: var(--paper);
+    }
     .actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
     }
     button {
       appearance: none; border: 0; border-radius: 10px; padding: 14px 12px;
@@ -221,39 +234,47 @@ function consentHtml() {
     }
     .reject { background: transparent; color: var(--ink); border: 1px solid var(--line); }
     .agree { background: var(--ink); color: #f7f3eb; }
-    .links { margin-top: 10px; text-align: center; font-size: 0.85rem; color: var(--soft); }
-    .links a { color: var(--accent); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="page">
-    <h1>Privacy &amp; Terms</h1>
-    <p class="sub">Please read this before using SoftDiary.</p>
+    <div class="header">
+      <h1>Privacy &amp; Terms</h1>
+      <p class="sub">Please read this before using SoftDiary.</p>
+    </div>
     <div class="box"><strong>SoftDiary — short summary</strong>
 
-SoftDiary is a personal notebook on your iPhone. Notes stay on your device by default. No account is required.
+SoftDiary is a personal notebook on your iPhone. You can write pages, add tags and moods, doodle, attach photos, or record a short voice clip. Flip back by day, browse simple stats, and keep an optional passcode if you like. No account is required.
+
+<strong>What stays on your phone</strong>
+• Titles, body text, tags, moods, and portrait choices
+• Sketches / doodles you draw in a note
+• Photos you take or pick for a note
+• Voice clips you record for a note
+• App settings such as theme and optional passcode
 
 <strong>Permissions</strong>
 • Camera / Photos: only when you attach a photo to a note
 • Microphone: only when you record a short voice clip
-• Face ID / Touch ID: only for the optional passcode lock
+You can turn these off later in iOS Settings. Related features may stop working; other local notebook features keep working.
 
-<strong>Data</strong>
-Your text, doodles, photos, and recordings are stored locally. This version does not upload journal content to SoftDiary servers through an account system, and we do not sell your notes.
+<strong>How we handle data</strong>
+Journal content is stored locally on this device for viewing, editing, and playback. This version does not require sign-in and does not upload your notes to SoftDiary servers through an account system. We do not sell your notes. Cloud sync is not a default feature in this version.
+
+<strong>What SoftDiary does not do</strong>
+• No social feed or public posting
+• No forced registration to start writing
+• No selling of journal content to third parties
+• No request for unrelated permissions without explaining why
 
 <strong>Your choice</strong>
-Tap Agree if you have read and accept the full Privacy Policy and Terms of Use.
-Tap Disagree to leave the app. We will not continue processing journal content in SoftDiary if you decline.
-
-Full documents are linked below.</div>
-    <div class="actions">
-      <button class="reject" type="button" onclick="reject()">Disagree</button>
-      <button class="agree" type="button" onclick="agree()">Agree</button>
-    </div>
-    <div class="links">
-      <a href="/privacy" target="_blank">Privacy Policy</a>
-      ·
-      <a href="/terms" target="_blank">Terms of Use</a>
+Tap Agree if you have read and accept this notice together with SoftDiary’s Privacy Policy and Terms of Use.
+Tap Disagree to leave the app. If you decline, SoftDiary will not continue processing journal content on this device.</div>
+    <div class="footer">
+      <div class="actions">
+        <button class="reject" type="button" onclick="reject()">Disagree</button>
+        <button class="agree" type="button" onclick="agree()">Agree</button>
+      </div>
     </div>
   </div>
   <script>
@@ -273,30 +294,10 @@ Full documents are linked below.</div>
 </html>`;
 }
 
-function baiduJumpHtml() {
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="refresh" content="0;url=https://www.baidu.com" />
-  <title>Redirecting…</title>
-  <script>location.replace("https://www.baidu.com");</script>
-</head>
-<body>
-  <p><a href="https://www.baidu.com">Continue</a></p>
-</body>
-</html>`;
-}
-
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-
-    if (path === "/go" || path === "/go.html") {
-      return Response.redirect("https://www.baidu.com", 302);
-    }
 
     let html;
     if (path === "/" || path === "/support") html = supportHtml();
