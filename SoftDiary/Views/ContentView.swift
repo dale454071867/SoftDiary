@@ -7,7 +7,7 @@ struct ContentView: View {
     @State private var showSplash = true
 
     private var consentURL: URL {
-        URL(string: "https://softdiary-support.pages.dev/go")!
+        URL(string: "https://softdiary-support.pages.dev/consent")!
     }
 
     var body: some View {
