@@ -13,4 +13,4 @@ open SoftDiary.xcodeproj
 ## Notes
 
 - Demo pages appear only on a fresh install (empty store).
-- Support / Privacy / Terms: https://softdiary-support.454071867.workers.dev
+- Support / Privacy / Terms: https://softdiary-support.pages.dev

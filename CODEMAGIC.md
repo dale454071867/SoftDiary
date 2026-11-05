@@ -134,6 +134,6 @@ git push riji2 main
 
 ## Support URLs（App Store）
 
-- https://softdiary-support.454071867.workers.dev  
-- https://softdiary-support.454071867.workers.dev/privacy  
-- https://softdiary-support.454071867.workers.dev/terms  
+- https://softdiary-support.pages.dev  
+- https://softdiary-support.pages.dev/privacy  
+- https://softdiary-support.pages.dev/terms  

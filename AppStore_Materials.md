@@ -128,9 +128,9 @@ Optional on-device system frameworks only when the user chooses related features
 - LocalAuthentication (Face ID / Touch ID for optional app lock)
 
 Public web pages (legal/support only; not required to use the app):
-- Support: https://softdiary-support.454071867.workers.dev
-- Privacy: https://softdiary-support.454071867.workers.dev/privacy
-- Terms: https://softdiary-support.454071867.workers.dev/terms
+- Support: https://softdiary-support.pages.dev
+- Privacy: https://softdiary-support.pages.dev/privacy
+- Terms: https://softdiary-support.pages.dev/terms
 
 5) Regional differences
 The app functions consistently across all regions. There are no region-specific feature locks, content catalogs, or geo-restricted services in this version. UI language is English.
@@ -152,7 +152,7 @@ SoftDiary Team
 SoftDiary is a local personal journal. No login / no IAP / no social UGC.
 Demo video: https://drive.google.com/file/d/1iwVCH1QQoRBibV5d6aHFdJm2LtTberj5/view?usp=sharing
 Test: Launch → Open notebook → Write / New page → optional photo/voice → Days/Stats → More (colors / optional PIN+Face ID).
-Data stays on device. Support/Privacy/Terms: https://softdiary-support.454071867.workers.dev
+Data stays on device. Support/Privacy/Terms: https://softdiary-support.pages.dev
 Works the same in all regions. Not a regulated medical/finance product.
 ```
 
@@ -207,9 +207,9 @@ Caption tips: ≤30–40 characters, English, no competitor names.
 
 | Field | Suggested |
 |------|-----------|
-| Support URL | `https://softdiary-support.454071867.workers.dev` |
-| Privacy Policy URL | `https://softdiary-support.454071867.workers.dev/privacy` |
-| Terms of Use URL | `https://softdiary-support.454071867.workers.dev/terms` |
+| Support URL | `https://softdiary-support.pages.dev` |
+| Privacy Policy URL | `https://softdiary-support.pages.dev/privacy` |
+| Terms of Use URL | `https://softdiary-support.pages.dev/terms` |
 | Marketing URL | （可选）同上 Support URL |
 | Copyright | `© 2026 SoftDiary` |
 | Contact Email | `support@softdiary.app`（页面上已写，可改成你的真实邮箱） |

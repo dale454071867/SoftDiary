@@ -2,8 +2,9 @@
   "name": "softdiary-support",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "deploy": "mkdir -p pages-out && cp src/index.js pages-out/_worker.js && printf '%s\\n' '<\\!doctype html><meta charset=\"utf-8\"><title>SoftDiary</title>' > pages-out/index.html && wrangler pages deploy pages-out --project-name=softdiary-support --commit-dirty=true",
+    "dev": "wrangler dev",
+    "deploy:worker": "wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.122.0"
