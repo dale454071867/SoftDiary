@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0554103B7271F5A084BDA398 /* PrivacyConsentWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1334F06A62E4F9C67B666322 /* PrivacyConsentWebView.swift */; };
 		0A726734C28067A2EC753CB9 /* DiaryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 713AB852B91933D844B13349 /* DiaryDetailView.swift */; };
 		0BF6F673830A9D9DAACD5362 /* CalendarDiaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40A7968F0EEB0049DE52EEC /* CalendarDiaryView.swift */; };
 		17B8B82A8759EEB6D9F15660 /* MoodMascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E186ACA23F3FE43AA2A94FB9 /* MoodMascotView.swift */; };
@@ -22,6 +23,7 @@
 		63E910985BE1AD8B3423EFAA /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C6901DF89047AA53BE3547B /* AudioRecorder.swift */; };
 		685B5665F440281C349A47D5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A68B6B6EF588084FA92F1A6E /* ContentView.swift */; };
 		6918F2DBAC5A1E84A98B1CEE /* SoftDiaryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9630D0D8104C39C64D2B2EF8 /* SoftDiaryApp.swift */; };
+		74FC1BAF590D5CBF757E0F25 /* ConsentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32985E8D45647CC86813B502 /* ConsentStore.swift */; };
 		7751F67F8C4E6BA0BE3A2F71 /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEE14730B48BEE96AFDB06E /* LockScreenView.swift */; };
 		8FC03D127A52252D16DCFAB9 /* CharacterPose.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B214C8595D2118FE0972015 /* CharacterPose.swift */; };
 		91FAAEE0B2451A2E2EFD0F62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 547CAABAD28F0739353E58CB /* SettingsView.swift */; };
@@ -44,10 +46,12 @@
 /* Begin PBXFileReference section */
 		0D444A02F95DC72E195E5703 /* DiaryMediaViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryMediaViews.swift; sourceTree = "<group>"; };
 		0FA13650312E9B987F5DAB12 /* CartoonTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CartoonTabBar.swift; sourceTree = "<group>"; };
+		1334F06A62E4F9C67B666322 /* PrivacyConsentWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyConsentWebView.swift; sourceTree = "<group>"; };
 		13AAB45B18F622CED37C38DD /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		1E75D983C391189A98120FBE /* AppSkin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSkin.swift; sourceTree = "<group>"; };
 		279C7D8DA639E4A789FB2439 /* WriteDiaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WriteDiaryView.swift; sourceTree = "<group>"; };
 		2E36F79769893B585527BF80 /* SoftDiary.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SoftDiary.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		32985E8D45647CC86813B502 /* ConsentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentStore.swift; sourceTree = "<group>"; };
 		48DDCA14C8CC29482CD0EDFA /* PortraitGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortraitGalleryView.swift; sourceTree = "<group>"; };
 		4B214C8595D2118FE0972015 /* CharacterPose.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterPose.swift; sourceTree = "<group>"; };
 		547CAABAD28F0739353E58CB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -96,6 +100,7 @@
 			isa = PBXGroup;
 			children = (
 				6C6901DF89047AA53BE3547B /* AudioRecorder.swift */,
+				32985E8D45647CC86813B502 /* ConsentStore.swift */,
 				C1E942FE46DA60F88C2498DA /* DiaryStore.swift */,
 				AABF106283809B0425798608 /* ExportService.swift */,
 				63FF2BD669088F237A10A508 /* LockStore.swift */,
@@ -134,6 +139,7 @@
 				BEEE14730B48BEE96AFDB06E /* LockScreenView.swift */,
 				13AAB45B18F622CED37C38DD /* MainTabView.swift */,
 				48DDCA14C8CC29482CD0EDFA /* PortraitGalleryView.swift */,
+				1334F06A62E4F9C67B666322 /* PrivacyConsentWebView.swift */,
 				547CAABAD28F0739353E58CB /* SettingsView.swift */,
 				C22929BAE66E90A2D522502F /* StatsView.swift */,
 				279C7D8DA639E4A789FB2439 /* WriteDiaryView.swift */,
@@ -259,6 +265,7 @@
 				FCC38A4F2430C24FCE563840 /* CartoonTabBar.swift in Sources */,
 				AE425B351827605CF7EBF532 /* CharacterPortraitView.swift in Sources */,
 				8FC03D127A52252D16DCFAB9 /* CharacterPose.swift in Sources */,
+				74FC1BAF590D5CBF757E0F25 /* ConsentStore.swift in Sources */,
 				685B5665F440281C349A47D5 /* ContentView.swift in Sources */,
 				364BA4C2C47178032B4B973F /* DiaryCardView.swift in Sources */,
 				0A726734C28067A2EC753CB9 /* DiaryDetailView.swift in Sources */,
@@ -277,6 +284,7 @@
 				46899B5F6F5BB0DBCFE74FEA /* Mood.swift in Sources */,
 				17B8B82A8759EEB6D9F15660 /* MoodMascotView.swift in Sources */,
 				BE64D493EDB6FEFA6D308322 /* PortraitGalleryView.swift in Sources */,
+				0554103B7271F5A084BDA398 /* PrivacyConsentWebView.swift in Sources */,
 				91FAAEE0B2451A2E2EFD0F62 /* SettingsView.swift in Sources */,
 				3D01E1C244778489B373E35C /* SketchPadView.swift in Sources */,
 				6918F2DBAC5A1E84A98B1CEE /* SoftDiaryApp.swift in Sources */,
@@ -322,7 +330,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -350,7 +358,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -443,7 +451,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -465,7 +473,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0.2;
+				MARKETING_VERSION = 1.0.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

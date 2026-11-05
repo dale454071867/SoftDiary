@@ -33,8 +33,8 @@ settings:
     INFOPLIST_KEY_NSMicrophoneUsageDescription: SoftDiary needs the mic when you record a short voice clip. Recordings stay on this phone.
     INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: SoftDiary may save an image to Photos only if you choose to.
     INFOPLIST_KEY_NSFaceIDUsageDescription: SoftDiary can use Face ID to unlock your optional passcode.
-    CURRENT_PROJECT_VERSION: 3
-    MARKETING_VERSION: 1.0.2
+    CURRENT_PROJECT_VERSION: 4
+    MARKETING_VERSION: 1.0.3
 targets:
   SoftDiary:
     type: application

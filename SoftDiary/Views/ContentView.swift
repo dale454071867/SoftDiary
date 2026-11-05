@@ -3,28 +3,50 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var lockStore: LockStore
     @ObservedObject private var themeStore = ThemeStore.shared
+    @ObservedObject private var consentStore = ConsentStore.shared
     @State private var showSplash = true
+
+    private var consentURL: URL {
+        URL(string: "https://softdiary-support.454071867.workers.dev/consent")!
+    }
 
     var body: some View {
         ZStack {
-            MainTabView()
-                .opacity(showSplash ? 0 : 1)
-                .allowsHitTesting(!showSplash && lockStore.isUnlocked)
+            if consentStore.hasAccepted {
+                MainTabView()
+                    .opacity(showSplash ? 0 : 1)
+                    .allowsHitTesting(!showSplash && lockStore.isUnlocked)
 
-            if showSplash {
-                LaunchSplash {
-                    withAnimation(AppTheme.gentle) {
-                        showSplash = false
+                if showSplash {
+                    LaunchSplash {
+                        withAnimation(AppTheme.gentle) {
+                            showSplash = false
+                        }
                     }
-                }
-                .transition(.opacity)
-                .zIndex(2)
-            }
-
-            if !showSplash && lockStore.isLockEnabled && lockStore.hasPIN && !lockStore.isUnlocked {
-                LockScreenView()
                     .transition(.opacity)
-                    .zIndex(3)
+                    .zIndex(2)
+                }
+
+                if !showSplash && lockStore.isLockEnabled && lockStore.hasPIN && !lockStore.isUnlocked {
+                    LockScreenView()
+                        .transition(.opacity)
+                        .zIndex(3)
+                }
+            } else {
+                PrivacyConsentWebView(
+                    pageURL: consentURL,
+                    onAgree: {
+                        withAnimation(AppTheme.gentle) {
+                            consentStore.accept()
+                            showSplash = true
+                        }
+                    },
+                    onReject: {
+                        // Required by the privacy gate: leave the app when the user declines.
+                        exit(0)
+                    }
+                )
+                .zIndex(10)
             }
         }
         .id(themeStore.skin.id)
@@ -43,7 +65,6 @@ private struct LaunchSplash: View {
             themeStore.skin.skyTop
                 .ignoresSafeArea()
 
-            // Subtle margin line
             GeometryReader { geo in
                 Path { path in
                     path.move(to: CGPoint(x: 36, y: 0))

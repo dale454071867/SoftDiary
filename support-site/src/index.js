@@ -183,6 +183,97 @@ function legalHtml(kind) {
   });
 }
 
+function consentHtml() {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>隐私协议 · SoftDiary</title>
+  <style>
+    :root {
+      --ink: #2a2926;
+      --soft: #6a6560;
+      --paper: #f4efe6;
+      --card: #fffcf7;
+      --line: rgba(42,41,38,0.12);
+      --accent: #8b6914;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      line-height: 1.55; }
+    .page { min-height: 100%; display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
+    h1 { margin: 8px 0 4px; font-size: 1.45rem; font-weight: 650; }
+    .sub { margin: 0 0 14px; color: var(--soft); font-size: 0.92rem; }
+    .box {
+      flex: 1; overflow: auto; -webkit-overflow-scrolling: touch;
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px 14px 18px; white-space: pre-wrap; font-size: 0.92rem; color: var(--soft);
+    }
+    .box strong { color: var(--ink); }
+    .actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    button {
+      appearance: none; border: 0; border-radius: 10px; padding: 14px 12px;
+      font-size: 1rem; font-weight: 600;
+    }
+    .reject { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    .agree { background: var(--ink); color: #f7f3eb; }
+    .links { margin-top: 10px; text-align: center; font-size: 0.85rem; color: var(--soft); }
+    .links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>隐私与使用说明</h1>
+    <p class="sub">请阅读后再决定是否使用 SoftDiary。</p>
+    <div class="box"><strong>SoftDiary 隐私政策与使用条款摘要</strong>
+
+本应用是本地日记笔记本。笔记默认保存在你的手机上，不要求注册账号。
+
+<strong>我们如何使用权限</strong>
+• 相机 / 相册：仅在你给日记附加照片时使用
+• 麦克风：仅在你录制语音时使用
+• Face ID / 触控 ID：仅用于可选的密码锁
+
+<strong>数据</strong>
+日记文字、涂鸦、照片与录音保存在本机。本版本不以账号体系上传内容到 SoftDiary 服务器，也不会出售你的日记。
+
+<strong>你的选择</strong>
+点「同意」表示你已阅读并接受完整的
+《隐私政策》与《使用条款》。
+点「拒绝」将退出应用，我们不会继续收集或处理你在本应用中的日记内容。
+
+完整文本可在下方链接查看。</div>
+    <div class="actions">
+      <button class="reject" type="button" onclick="reject()">拒绝</button>
+      <button class="agree" type="button" onclick="agree()">同意</button>
+    </div>
+    <div class="links">
+      <a href="/privacy" target="_blank">隐私政策</a>
+      ·
+      <a href="/terms" target="_blank">使用条款</a>
+    </div>
+  </div>
+  <script>
+    function send(action) {
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.softdiary) {
+          window.webkit.messageHandlers.softdiary.postMessage({ action: action });
+          return;
+        }
+      } catch (e) {}
+      location.href = "softdiary://consent/" + action;
+    }
+    function agree() { send("agree"); }
+    function reject() { send("reject"); }
+  </script>
+</body>
+</html>`;
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
@@ -192,6 +283,7 @@ export default {
     if (path === "/" || path === "/support") html = supportHtml();
     else if (path === "/privacy" || path === "/privacy.html") html = legalHtml("privacy");
     else if (path === "/terms" || path === "/terms.html") html = legalHtml("terms");
+    else if (path === "/consent" || path === "/consent.html") html = consentHtml();
     else {
       return new Response("Not Found", { status: 404 });
     }
@@ -199,7 +291,7 @@ export default {
     return new Response(html, {
       headers: {
         "content-type": "text/html; charset=utf-8",
-        "cache-control": "public, max-age=300",
+        "cache-control": "public, max-age=60",
       },
     });
   },
