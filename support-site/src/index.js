@@ -185,11 +185,11 @@ function legalHtml(kind) {
 
 function consentHtml() {
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>隐私协议 · SoftDiary</title>
+  <title>Privacy Notice · SoftDiary</title>
   <style>
     :root {
       --ink: #2a2926;
@@ -201,7 +201,7 @@ function consentHtml() {
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       line-height: 1.55; }
     .page { min-height: 100%; display: flex; flex-direction: column; padding: 20px 18px calc(18px + env(safe-area-inset-bottom)); }
     h1 { margin: 8px 0 4px; font-size: 1.45rem; font-weight: 650; }
@@ -227,34 +227,33 @@ function consentHtml() {
 </head>
 <body>
   <div class="page">
-    <h1>隐私与使用说明</h1>
-    <p class="sub">请阅读后再决定是否使用 SoftDiary。</p>
-    <div class="box"><strong>SoftDiary 隐私政策与使用条款摘要</strong>
+    <h1>Privacy &amp; Terms</h1>
+    <p class="sub">Please read this before using SoftDiary.</p>
+    <div class="box"><strong>SoftDiary — short summary</strong>
 
-本应用是本地日记笔记本。笔记默认保存在你的手机上，不要求注册账号。
+SoftDiary is a personal notebook on your iPhone. Notes stay on your device by default. No account is required.
 
-<strong>我们如何使用权限</strong>
-• 相机 / 相册：仅在你给日记附加照片时使用
-• 麦克风：仅在你录制语音时使用
-• Face ID / 触控 ID：仅用于可选的密码锁
+<strong>Permissions</strong>
+• Camera / Photos: only when you attach a photo to a note
+• Microphone: only when you record a short voice clip
+• Face ID / Touch ID: only for the optional passcode lock
 
-<strong>数据</strong>
-日记文字、涂鸦、照片与录音保存在本机。本版本不以账号体系上传内容到 SoftDiary 服务器，也不会出售你的日记。
+<strong>Data</strong>
+Your text, doodles, photos, and recordings are stored locally. This version does not upload journal content to SoftDiary servers through an account system, and we do not sell your notes.
 
-<strong>你的选择</strong>
-点「同意」表示你已阅读并接受完整的
-《隐私政策》与《使用条款》。
-点「拒绝」将退出应用，我们不会继续收集或处理你在本应用中的日记内容。
+<strong>Your choice</strong>
+Tap Agree if you have read and accept the full Privacy Policy and Terms of Use.
+Tap Disagree to leave the app. We will not continue processing journal content in SoftDiary if you decline.
 
-完整文本可在下方链接查看。</div>
+Full documents are linked below.</div>
     <div class="actions">
-      <button class="reject" type="button" onclick="reject()">拒绝</button>
-      <button class="agree" type="button" onclick="agree()">同意</button>
+      <button class="reject" type="button" onclick="reject()">Disagree</button>
+      <button class="agree" type="button" onclick="agree()">Agree</button>
     </div>
     <div class="links">
-      <a href="/privacy" target="_blank">隐私政策</a>
+      <a href="/privacy" target="_blank">Privacy Policy</a>
       ·
-      <a href="/terms" target="_blank">使用条款</a>
+      <a href="/terms" target="_blank">Terms of Use</a>
     </div>
   </div>
   <script>
