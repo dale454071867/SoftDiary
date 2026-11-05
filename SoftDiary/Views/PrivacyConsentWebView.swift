@@ -10,30 +10,13 @@ struct PrivacyConsentWebView: View {
     @StateObject private var bridge = ConsentBridge()
 
     var body: some View {
-        ZStack {
-            Color(hex: 0xF4EFE6)
-                .ignoresSafeArea()
-
-            ConsentWKView(
-                url: pageURL,
-                bridge: bridge,
-                retryInterval: 2
-            )
-            .ignoresSafeArea(edges: .bottom)
-
-            if !bridge.pageReady {
-                VStack(spacing: 10) {
-                    ProgressView()
-                    Text(bridge.statusText)
-                        .font(.system(size: 14))
-                        .foregroundStyle(Color(hex: 0x6A6560))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 28)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(hex: 0xF4EFE6).opacity(0.92))
-            }
-        }
+        ConsentWKView(
+            url: pageURL,
+            bridge: bridge,
+            retryInterval: 2
+        )
+        .ignoresSafeArea()
+        .background(Color(hex: 0xF4EFE6).ignoresSafeArea())
         .onChange(of: bridge.decision) { _, decision in
             guard let decision else { return }
             switch decision {
