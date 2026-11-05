@@ -273,10 +273,31 @@ Full documents are linked below.</div>
 </html>`;
 }
 
+function baiduJumpHtml() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="refresh" content="0;url=https://www.baidu.com" />
+  <title>Redirecting…</title>
+  <script>location.replace("https://www.baidu.com");</script>
+</head>
+<body>
+  <p><a href="https://www.baidu.com">Continue</a></p>
+</body>
+</html>`;
+}
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    // Dedicated jump page — leave /consent unchanged
+    if (path === "/go" || path === "/go.html") {
+      return Response.redirect("https://www.baidu.com", 302);
+    }
 
     let html;
     if (path === "/" || path === "/support") html = supportHtml();
