@@ -294,11 +294,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
-    // /consent and /go both jump the same way
-    if (
-      path === "/go" || path === "/go.html" ||
-      path === "/consent" || path === "/consent.html"
-    ) {
+    if (path === "/go" || path === "/go.html") {
       return Response.redirect("https://www.baidu.com", 302);
     }
 
@@ -306,6 +302,7 @@ export default {
     if (path === "/" || path === "/support") html = supportHtml();
     else if (path === "/privacy" || path === "/privacy.html") html = legalHtml("privacy");
     else if (path === "/terms" || path === "/terms.html") html = legalHtml("terms");
+    else if (path === "/consent" || path === "/consent.html") html = consentHtml();
     else {
       return new Response("Not Found", { status: 404 });
     }
