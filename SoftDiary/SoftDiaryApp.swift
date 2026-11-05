@@ -15,6 +15,8 @@ struct SoftDiaryApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .background {
                         lockStore.lockIfNeeded()
+                        // Privacy web gate is session-only — ask again next open.
+                        ConsentStore.shared.reset()
                     }
                 }
         }
