@@ -1,4 +1,5 @@
-# SoftDiary RN — 构建号写死 build = 10；只上传 IPA，不提交审核
+# SoftDiary RN — CFBundleVersion 写死 10；只上传不提交审核
+# 关键：Expo prebuild 后 pbxproj 常为 CURRENT_PROJECT_VERSION=1，必须强制改成 10
 
 workflows:
   ios-app-store:
@@ -13,7 +14,6 @@ workflows:
         bundle_identifier: com.softdiary.app
       vars:
         BUNDLE_ID: com.softdiary.app
-        NEW_BUILD_NUMBER: "10"
         XCODE_WORKSPACE: SoftDiary.xcworkspace
         XCODE_SCHEME: SoftDiary
       node: 20
@@ -33,7 +33,6 @@ workflows:
           fi
           echo "APP_ROOT=$APP_ROOT"
           echo "APP_ROOT=$APP_ROOT" >> "$CM_ENV"
-          echo "NEW_BUILD_NUMBER=10" >> "$CM_ENV"
 
       - name: Install npm dependencies
         script: |
@@ -48,53 +47,38 @@ workflows:
           node <<'NODE'
           const fs = require('fs');
           const app = JSON.parse(fs.readFileSync('app.json', 'utf8'));
-          app.expo = app.expo || {};
-          app.expo.ios = app.expo.ios || {};
-          app.expo.android = app.expo.android || {};
           app.expo.ios.buildNumber = '10';
           app.expo.android.versionCode = 10;
           fs.writeFileSync('app.json', JSON.stringify(app, null, 2) + '\n');
-          console.log('app.json buildNumber/versionCode = 10');
+          console.log('app.json ->', app.expo.ios.buildNumber);
           NODE
 
-      - name: Generate native iOS project (Expo prebuild)
+      - name: Expo prebuild
         script: |
           set -euo pipefail
           cd "$APP_ROOT"
           npx expo prebuild --platform ios --non-interactive --clean
           test -d "$APP_ROOT/ios"
 
-      - name: Force CFBundleVersion = 10 after prebuild
+      - name: Force version 10 into ios project (critical)
         script: |
           set -euo pipefail
           cd "$APP_ROOT/ios"
+          # Expo often leaves CURRENT_PROJECT_VERSION = 1 — this is why ASC still sees ≤7
+          find . -name project.pbxproj -not -path '*/Pods/*' | while read -r p; do
+            perl -i -pe 's/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = 10;/g' "$p"
+            echo "patched $p"
+            grep CURRENT_PROJECT_VERSION "$p" | head -5
+          done
           find . -name Info.plist -not -path '*/Pods/*' -not -path '*/build/*' | while read -r p; do
             /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 10" "$p" \
               || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string 10" "$p"
-            echo "plist $p -> $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$p")"
-          done
-          find . -name project.pbxproj -not -path '*/Pods/*' | while read -r p; do
-            perl -i -pe 's/CURRENT_PROJECT_VERSION\s*=\s*[0-9]+/CURRENT_PROJECT_VERSION = 10/g' "$p"
-            echo "pbxproj $p forced to 10"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.3" "$p" || true
+            echo "$p CFBundleVersion=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$p")"
           done
           agvtool new-version -all 10 || true
 
-      - name: Resolve Xcode workspace / scheme
-        script: |
-          set -euo pipefail
-          cd "$APP_ROOT/ios"
-          WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1 | sed 's|^\./||')
-          if [ -z "$WORKSPACE" ]; then
-            PROJECT=$(find . -maxdepth 1 -name '*.xcodeproj' | head -1 | sed 's|^\./||')
-            test -n "$PROJECT"
-            echo "XCODE_PROJECT=$PROJECT" >> "$CM_ENV"
-            echo "XCODE_SCHEME=${PROJECT%.xcodeproj}" >> "$CM_ENV"
-          else
-            echo "XCODE_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
-            echo "XCODE_SCHEME=${WORKSPACE%.xcworkspace}" >> "$CM_ENV"
-          fi
-
-      - name: Install CocoaPods dependencies
+      - name: CocoaPods + workspace
         script: |
           set -euo pipefail
           export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
@@ -105,44 +89,57 @@ workflows:
           echo "XCODE_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
           echo "XCODE_SCHEME=${WORKSPACE%.xcworkspace}" >> "$CM_ENV"
 
-      - name: Set export compliance
+      - name: Export compliance + signing
         script: |
           set -euo pipefail
           PLIST=$(find "$APP_ROOT/ios" -name 'Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' | head -1)
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" \
             || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
-
-      - name: Set up code signing profiles
-        script: |
+          # keep version 10 after plist edits
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 10" "$PLIST"
           cd "$APP_ROOT"
           xcode-project use-profiles
 
-      - name: Build IPA
+      - name: Build IPA to fixed path
         script: |
           set -euo pipefail
+          cd "$APP_ROOT"
+          # Re-force 10 right before archive (use-profiles can rewrite pbxproj)
+          find ios -name project.pbxproj -not -path '*/Pods/*' -exec \
+            perl -i -pe 's/CURRENT_PROJECT_VERSION = [^;]+;/CURRENT_PROJECT_VERSION = 10;/g' {} \;
+          find ios -name Info.plist -not -path '*/Pods/*' -not -path '*/build/*' -exec \
+            /usr/libexec/PlistBuddy -c 'Set :CFBundleVersion 10' {} \;
+          rm -rf "$APP_ROOT/build/ios/ipa" "$CM_BUILD_DIR/build/ios/ipa"
+          mkdir -p "$APP_ROOT/build/ios/ipa"
           xcode-project build-ipa \
             --workspace "$APP_ROOT/ios/$XCODE_WORKSPACE" \
             --scheme "$XCODE_SCHEME" \
-            --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=10"
+            --ipa-directory "$APP_ROOT/build/ios/ipa" \
+            --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=10 MARKETING_VERSION=1.0.3"
+          # Also copy to clone/build path so Codemagic publish finds it
+          mkdir -p "$CM_BUILD_DIR/build/ios/ipa"
+          cp -f "$APP_ROOT/build/ios/ipa/"*.ipa "$CM_BUILD_DIR/build/ios/ipa/" || true
+          ls -la "$APP_ROOT/build/ios/ipa" "$CM_BUILD_DIR/build/ios/ipa"
 
-      - name: Verify IPA CFBundleVersion = 10
+      - name: Verify IPA CFBundleVersion is 10
         script: |
           set -euo pipefail
-          IPA=$(ls -1 "$APP_ROOT/build/ios/ipa/"*.ipa 2>/dev/null | head -1 || true)
-          if [ -z "$IPA" ]; then
-            IPA=$(ls -1 "$CM_BUILD_DIR/build/ios/ipa/"*.ipa 2>/dev/null | head -1 || true)
-          fi
-          test -n "$IPA"
+          IPA=$(ls -1 "$APP_ROOT/build/ios/ipa/"*.ipa | head -1)
+          echo "Verifying $IPA"
           TMP=$(mktemp -d)
           unzip -q "$IPA" -d "$TMP"
           APP_PLIST=$(find "$TMP" -path '*/Payload/*.app/Info.plist' | head -1)
           VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PLIST")
-          echo "IPA CFBundleVersion=$VER"
-          test "$VER" = "10"
+          SHORT=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PLIST")
+          echo "CFBundleShortVersionString=$SHORT CFBundleVersion=[$VER]"
+          if [ "$VER" != "10" ]; then
+            echo "FATAL: expected 10, got $VER — refusing publish" >&2
+            exit 1
+          fi
 
     artifacts:
-      - build/ios/ipa/*.ipa
       - SoftDiaryRN/build/ios/ipa/*.ipa
+      - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
 

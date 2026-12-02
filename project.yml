@@ -46,15 +46,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.softdiary.app
         TARGETED_DEVICE_FAMILY: "1"
-        GENERATE_INFOPLIST_FILE: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: SoftDiary/Info.plist
+        CURRENT_PROJECT_VERSION: "10"
+        MARKETING_VERSION: "1.0.3"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         DEVELOPMENT_TEAM: ""
-        INFOPLIST_KEY_UILaunchStoryboardName: LaunchScreen
-        INFOPLIST_KEY_UIUserInterfaceStyle: Light
-        INFOPLIST_KEY_CFBundleDisplayName: SoftDiary
-        INFOPLIST_KEY_NSCameraUsageDescription: SoftDiary needs the camera when you take a photo for a note. Photos stay on this phone.
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: SoftDiary needs photo access when you attach a picture to a note. Photos stay on this phone.
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: SoftDiary needs the mic when you record a short voice clip. Recordings stay on this phone.
-        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: SoftDiary may save an image to Photos only if you choose to.
-        INFOPLIST_KEY_NSFaceIDUsageDescription: SoftDiary can use Face ID to unlock your optional passcode.
