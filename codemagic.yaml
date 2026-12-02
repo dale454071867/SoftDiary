@@ -21,7 +21,8 @@ workflows:
         XCODE_PROJECT: SoftDiary.xcodeproj
         XCODE_SCHEME: SoftDiary
         BUNDLE_ID: com.softdiary.app
-        # 填 App Store Connect 里 SoftDiary 的数字 Apple ID 后，构建号会自动 +1
+        # 构建号自动 +1（scripts/bump-ios-build-number.sh）。
+        # 建议在 Codemagic UI 配 APP_STORE_APPLE_ID（ASC 数字 Apple ID）。
         # APP_STORE_APPLE_ID: "1234567890"
     scripts:
       - name: Generate Xcode project
@@ -33,54 +34,12 @@ workflows:
           test -f "$CM_BUILD_DIR/$XCODE_PROJECT/xcshareddata/xcschemes/${XCODE_SCHEME}.xcscheme"
       - name: Set up code signing profiles
         script: xcode-project use-profiles
-      - name: Increment build number
+      - name: Auto bump build number (ASC/TestFlight +1)
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR"
-
-          as_int() {
-            local v
-            v=$(printf '%s' "${1:-}" | tr -d '[:space:]')
-            if [[ "$v" =~ ^[0-9]+$ ]]; then printf '%s' "$v"; else printf '0'; fi
-          }
-          max_of() {
-            local best=0 n
-            for n in "$@"; do
-              n=$(as_int "$n")
-              if [ "$n" -gt "$best" ]; then best=$n; fi
-            done
-            printf '%s' "$best"
-          }
-          lookup() {
-            local out
-            out=$(app-store-connect "$@" 2>/dev/null | tail -1 || true)
-            as_int "$out"
-          }
-
-          APP_REF="${APP_STORE_APPLE_ID:-$BUNDLE_ID}"
-          AS_N=$(lookup get-latest-app-store-build-number "$APP_REF" --platform IOS)
-          TF_N=$(lookup get-latest-testflight-build-number "$APP_REF" --platform IOS)
-          if [ -n "${APP_STORE_APPLE_ID:-}" ]; then
-            AS2=$(lookup get-latest-app-store-build-number "$BUNDLE_ID" --platform IOS)
-            TF2=$(lookup get-latest-testflight-build-number "$BUNDLE_ID" --platform IOS)
-            AS_N=$(max_of "$AS_N" "$AS2")
-            TF_N=$(max_of "$TF_N" "$TF2")
-          fi
-
-          # project.yml CURRENT_PROJECT_VERSION as local floor
-          LOCAL_N=$(as_int "$(python3 - <<'PY'
-import re
-from pathlib import Path
-text = Path('project.yml').read_text()
-m = re.search(r'CURRENT_PROJECT_VERSION:\s*(\d+)', text)
-print(m.group(1) if m else 0)
-PY
-)")
-          CM_N=$(as_int "${PROJECT_BUILD_NUMBER:-${BUILD_NUMBER:-0}}")
-          CURRENT=$(max_of "$AS_N" "$TF_N" "$LOCAL_N" "$CM_N")
-          BUILD_NUMBER=$((CURRENT + 1))
-          echo "App Store=$AS_N TestFlight=$TF_N local=$LOCAL_N codemagic=$CM_N -> $BUILD_NUMBER"
-          agvtool new-version -all "$BUILD_NUMBER"
+          # 每次上传前查 App Store / TestFlight 最大 CFBundleVersion，再自动 +1
+          chmod +x "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
+          MODE=native BUNDLE_ID="$BUNDLE_ID" "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
       - name: Build IPA
         script: |
           set -euo pipefail
