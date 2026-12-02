@@ -59,5 +59,6 @@ workflows:
           failure: true
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # 只上传 IPA，不提交 TestFlight / App Store 审核
+        submit_to_testflight: false
         submit_to_app_store: false
