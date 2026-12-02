@@ -1,11 +1,7 @@
 # SoftDiary — Codemagic CI (native iOS)
-# Docs: https://docs.codemagic.io/yaml-quick-start/building-a-native-ios-app/
-# Scan this file in Codemagic: app page → Check for configuration file
+# 构建号写死 CFBundleVersion = 10；只上传 IPA，不提交审核
 
 workflows:
-  # App Store IPA → TestFlight
-  # 前置：Codemagic Team → Developer Portal 里已有名为「日记」的 API Key
-  #       且已有 Distribution 证书 + App Store Profile（com.softdiary.app）
   ios-appstore:
     name: SoftDiary App Store IPA
     max_build_duration: 120
@@ -21,10 +17,7 @@ workflows:
         XCODE_PROJECT: SoftDiary.xcodeproj
         XCODE_SCHEME: SoftDiary
         BUNDLE_ID: com.softdiary.app
-        # ASC 已有 7；查找失败时也至少发 8+
-        MIN_BUNDLE_VERSION: "7"
-        # 建议在 Codemagic UI 配 APP_STORE_APPLE_ID（ASC 数字 Apple ID）。
-        # APP_STORE_APPLE_ID: "1234567890"
+        NEW_BUILD_NUMBER: "10"
     scripts:
       - name: Generate Xcode project
         script: |
@@ -33,31 +26,45 @@ workflows:
           cd "$CM_BUILD_DIR"
           xcodegen generate
           test -f "$CM_BUILD_DIR/$XCODE_PROJECT/xcshareddata/xcschemes/${XCODE_SCHEME}.xcscheme"
+
       - name: Set up code signing profiles
         script: xcode-project use-profiles
-      - name: Auto bump build number (ASC/TestFlight +1)
+
+      - name: Set build number = 10
         script: |
           set -euo pipefail
-          chmod +x "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
-          MODE=native BUNDLE_ID="$BUNDLE_ID" MIN_BUNDLE_VERSION="${MIN_BUNDLE_VERSION:-7}" \
-            "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
-          test -n "${NEW_BUILD_NUMBER:-}"
-      - name: Build IPA (force CURRENT_PROJECT_VERSION)
+          cd "$CM_BUILD_DIR"
+          echo "NEW_BUILD_NUMBER=10" >> "$CM_ENV"
+          agvtool new-version -all 10 || true
+          perl -i -pe 's/CURRENT_PROJECT_VERSION\s*=\s*[0-9]+/CURRENT_PROJECT_VERSION = 10/g' \
+            SoftDiary.xcodeproj/project.pbxproj
+          perl -i -pe 's/CURRENT_PROJECT_VERSION:\s*[0-9]+/CURRENT_PROJECT_VERSION: 10/' project.yml
+          echo "Forced CFBundleVersion / CURRENT_PROJECT_VERSION = 10"
+
+      - name: Build IPA
         script: |
           set -euo pipefail
-          if [ -z "${NEW_BUILD_NUMBER:-}" ] && [ -f "$CM_BUILD_DIR/.softdiary_build_number" ]; then
-            NEW_BUILD_NUMBER=$(cat "$CM_BUILD_DIR/.softdiary_build_number")
-          fi
-          test -n "${NEW_BUILD_NUMBER:-}"
-          echo "Archiving with CURRENT_PROJECT_VERSION=$NEW_BUILD_NUMBER"
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME" \
-            --archive-flags "CURRENT_PROJECT_VERSION=${NEW_BUILD_NUMBER}"
+            --archive-xcargs "COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=10"
+
+      - name: Verify IPA CFBundleVersion = 10
+        script: |
+          set -euo pipefail
+          IPA=$(ls -1 "$CM_BUILD_DIR/build/ios/ipa/"*.ipa | head -1)
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP_PLIST=$(find "$TMP" -path '*/Payload/*.app/Info.plist' | head -1)
+          VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PLIST")
+          echo "IPA CFBundleVersion=$VER"
+          test "$VER" = "10"
+
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
     publishing:
       email:
         recipients:
@@ -67,6 +74,5 @@ workflows:
           failure: true
       app_store_connect:
         auth: integration
-        # 只上传 IPA，不提交 TestFlight / App Store 审核
         submit_to_testflight: false
         submit_to_app_store: false
