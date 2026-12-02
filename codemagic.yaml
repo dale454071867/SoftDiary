@@ -21,7 +21,8 @@ workflows:
         XCODE_PROJECT: SoftDiary.xcodeproj
         XCODE_SCHEME: SoftDiary
         BUNDLE_ID: com.softdiary.app
-        # 构建号自动 +1（scripts/bump-ios-build-number.sh）。
+        # ASC 已有 7；查找失败时也至少发 8+
+        MIN_BUNDLE_VERSION: "7"
         # 建议在 Codemagic UI 配 APP_STORE_APPLE_ID（ASC 数字 Apple ID）。
         # APP_STORE_APPLE_ID: "1234567890"
     scripts:
@@ -37,15 +38,22 @@ workflows:
       - name: Auto bump build number (ASC/TestFlight +1)
         script: |
           set -euo pipefail
-          # 每次上传前查 App Store / TestFlight 最大 CFBundleVersion，再自动 +1
           chmod +x "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
-          MODE=native BUNDLE_ID="$BUNDLE_ID" "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
-      - name: Build IPA
+          MODE=native BUNDLE_ID="$BUNDLE_ID" MIN_BUNDLE_VERSION="${MIN_BUNDLE_VERSION:-7}" \
+            "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
+          test -n "${NEW_BUILD_NUMBER:-}"
+      - name: Build IPA (force CURRENT_PROJECT_VERSION)
         script: |
           set -euo pipefail
+          if [ -z "${NEW_BUILD_NUMBER:-}" ] && [ -f "$CM_BUILD_DIR/.softdiary_build_number" ]; then
+            NEW_BUILD_NUMBER=$(cat "$CM_BUILD_DIR/.softdiary_build_number")
+          fi
+          test -n "${NEW_BUILD_NUMBER:-}"
+          echo "Archiving with CURRENT_PROJECT_VERSION=$NEW_BUILD_NUMBER"
           xcode-project build-ipa \
             --project "$CM_BUILD_DIR/$XCODE_PROJECT" \
-            --scheme "$XCODE_SCHEME"
+            --scheme "$XCODE_SCHEME" \
+            --archive-flags "CURRENT_PROJECT_VERSION=${NEW_BUILD_NUMBER}"
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log

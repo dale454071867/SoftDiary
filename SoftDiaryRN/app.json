@@ -15,7 +15,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.softdiary.app",
-      "buildNumber": "8",
+      "buildNumber": "10",
       "infoPlist": {
         "CFBundleDisplayName": "SoftDiary",
         "UIUserInterfaceStyle": "Light",
@@ -28,7 +28,7 @@
     },
     "android": {
       "package": "com.softdiary.app",
-      "versionCode": 8,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#F4EFE6",
         "foregroundImage": "./assets/adaptive-icon.png"

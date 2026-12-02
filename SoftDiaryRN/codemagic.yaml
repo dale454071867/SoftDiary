@@ -2,11 +2,11 @@
 #
 # Codemagic 应用：日记RN（Key: YJF344H7UJY）
 #
-# 构建号：每次上传前 scripts/bump-ios-build-number.sh 自动查询
-# App Store + TestFlight 最大 CFBundleVersion，再 +1（无需手改 app.json）。
-# 建议在 Codemagic UI 配置 APP_STORE_APPLE_ID（ASC 数字 Apple ID）以提高查询成功率。
+# 构建号：打包前强制查 ASC/TestFlight 最大 CFBundleVersion 后 +1，
+# 并通过 xcodebuild CURRENT_PROJECT_VERSION 写入 IPA（避免 Expo 覆盖）。
+# 建议在 Codemagic UI 配置 APP_STORE_APPLE_ID（ASC 数字 Apple ID）。
 #
-# 发布策略：只上传 IPA；TestFlight / 商店审核请在 ASC 手动提交。
+# 发布策略：只上传 IPA；不提交 TestFlight / 商店审核。
 
 workflows:
   ios-app-store:
@@ -14,7 +14,6 @@ workflows:
     max_build_duration: 120
     instance_type: mac_mini_m2
     integrations:
-      # Codemagic Team settings → Developer Portal → key name「日记RN」(Key ID: YJF344H7UJY)
       app_store_connect: 日记RN
     environment:
       ios_signing:
@@ -22,35 +21,48 @@ workflows:
         bundle_identifier: com.softdiary.app
       vars:
         BUNDLE_ID: com.softdiary.app
-        # 建议在 Codemagic UI 配置同名环境变量（纯数字 Apple ID）
-        # 不要写成空字符串，否则 YAML 校验失败。
-        # APP_STORE_APPLE_ID: "1234567890"
+        # 硬底线：ASC 已有 7，查找失败时也至少发 8+
+        MIN_BUNDLE_VERSION: "7"
         XCODE_WORKSPACE: SoftDiary.xcworkspace
         XCODE_SCHEME: SoftDiary
       node: 20
-      # App Store Connect 要求当前 iOS SDK（Xcode 26+）
       xcode: latest
       cocoapods: default
     scripts:
+      - name: Resolve app root (monorepo SoftDiaryRN/ or repo root)
+        script: |
+          set -euo pipefail
+          if [ -f "$CM_BUILD_DIR/app.json" ]; then
+            APP_ROOT="$CM_BUILD_DIR"
+          elif [ -f "$CM_BUILD_DIR/SoftDiaryRN/app.json" ]; then
+            APP_ROOT="$CM_BUILD_DIR/SoftDiaryRN"
+          else
+            echo "Cannot find app.json under $CM_BUILD_DIR" >&2
+            ls -la "$CM_BUILD_DIR"
+            exit 1
+          fi
+          echo "APP_ROOT=$APP_ROOT"
+          echo "APP_ROOT=$APP_ROOT" >> "$CM_ENV"
+
       - name: Install npm dependencies
         script: |
           set -euo pipefail
+          cd "$APP_ROOT"
           npm ci || npm install
 
       - name: Generate native iOS project (Expo prebuild)
         script: |
           set -euo pipefail
-          # ios/ 已 gitignore（CNG）；CI 每次重新生成原生工程
+          cd "$APP_ROOT"
           npx expo prebuild --platform ios --non-interactive --clean
-          test -d "$CM_BUILD_DIR/ios"
+          test -d "$APP_ROOT/ios"
 
       - name: Resolve Xcode workspace / scheme
         script: |
           set -euo pipefail
-          cd "$CM_BUILD_DIR/ios"
+          cd "$APP_ROOT/ios"
           WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1 | sed 's|^\./||')
           if [ -z "$WORKSPACE" ]; then
-            # prebuild 后若尚未 pod install，先只有 xcodeproj；pod install 后再解析
             PROJECT=$(find . -maxdepth 1 -name '*.xcodeproj' | head -1 | sed 's|^\./||')
             if [ -z "$PROJECT" ]; then
               echo "No .xcworkspace / .xcodeproj found after prebuild" >&2
@@ -58,14 +70,10 @@ workflows:
               exit 1
             fi
             SCHEME="${PROJECT%.xcodeproj}"
-            echo "PROJECT=$PROJECT"
-            echo "SCHEME=$SCHEME"
             echo "XCODE_PROJECT=$PROJECT" >> "$CM_ENV"
             echo "XCODE_SCHEME=$SCHEME" >> "$CM_ENV"
           else
             SCHEME="${WORKSPACE%.xcworkspace}"
-            echo "WORKSPACE=$WORKSPACE"
-            echo "SCHEME=$SCHEME"
             echo "XCODE_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
             echo "XCODE_SCHEME=$SCHEME" >> "$CM_ENV"
           fi
@@ -74,7 +82,7 @@ workflows:
         script: |
           set -euo pipefail
           export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
-          cd "$CM_BUILD_DIR/ios"
+          cd "$APP_ROOT/ios"
           pod install
           WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1 | sed 's|^\./||')
           if [ -z "$WORKSPACE" ]; then
@@ -90,37 +98,87 @@ workflows:
       - name: Set export compliance
         script: |
           set -euo pipefail
-          PLIST=$(find "$CM_BUILD_DIR/ios" -path '*/Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' | head -1)
+          PLIST=$(find "$APP_ROOT/ios" -name 'Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' | head -1)
           echo "Info.plist=$PLIST"
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" \
             || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
 
       - name: Set up code signing profiles
         script: |
+          cd "$APP_ROOT"
           xcode-project use-profiles
 
       - name: Auto bump build number (ASC/TestFlight +1)
         script: |
           set -euo pipefail
-          # 每次上传前查 App Store / TestFlight 最大 CFBundleVersion，再自动 +1
-          chmod +x "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
-          MODE=expo BUNDLE_ID="$BUNDLE_ID" "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
+          cd "$APP_ROOT"
+          SCRIPT=""
+          if [ -x "$APP_ROOT/scripts/bump-ios-build-number.sh" ]; then
+            SCRIPT="$APP_ROOT/scripts/bump-ios-build-number.sh"
+          elif [ -f "$CM_BUILD_DIR/scripts/bump-ios-build-number.sh" ]; then
+            SCRIPT="$CM_BUILD_DIR/scripts/bump-ios-build-number.sh"
+          elif [ -f "$APP_ROOT/../scripts/bump-ios-build-number.sh" ]; then
+            SCRIPT="$APP_ROOT/../scripts/bump-ios-build-number.sh"
+          else
+            echo "bump-ios-build-number.sh not found" >&2
+            exit 1
+          fi
+          chmod +x "$SCRIPT"
+          # Override CM_BUILD_DIR for the script to APP_ROOT
+          CM_BUILD_DIR="$APP_ROOT" MODE=expo BUNDLE_ID="$BUNDLE_ID" \
+            MIN_BUNDLE_VERSION="${MIN_BUNDLE_VERSION:-7}" \
+            "$SCRIPT"
+          test -n "${NEW_BUILD_NUMBER:-}"
+          echo "Using NEW_BUILD_NUMBER=$NEW_BUILD_NUMBER"
 
-      - name: Build IPA
+      - name: Build IPA (force CURRENT_PROJECT_VERSION)
         script: |
           set -euo pipefail
+          cd "$APP_ROOT"
+          if [ -z "${NEW_BUILD_NUMBER:-}" ] && [ -f "$APP_ROOT/.softdiary_build_number" ]; then
+            NEW_BUILD_NUMBER=$(cat "$APP_ROOT/.softdiary_build_number")
+          fi
+          if [ -z "${NEW_BUILD_NUMBER:-}" ]; then
+            echo "NEW_BUILD_NUMBER is empty; refusing to build with unknown CFBundleVersion" >&2
+            exit 1
+          fi
+          echo "Archiving with CURRENT_PROJECT_VERSION=$NEW_BUILD_NUMBER"
           xcode-project build-ipa \
-            --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" \
-            --scheme "$XCODE_SCHEME"
+            --workspace "$APP_ROOT/ios/$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME" \
+            --archive-flags "CURRENT_PROJECT_VERSION=${NEW_BUILD_NUMBER}"
+
+      - name: Verify IPA CFBundleVersion
+        script: |
+          set -euo pipefail
+          IPA=$(ls -1 "$APP_ROOT/build/ios/ipa/"*.ipa 2>/dev/null | head -1 || true)
+          if [ -z "$IPA" ]; then
+            IPA=$(ls -1 "$CM_BUILD_DIR/build/ios/ipa/"*.ipa 2>/dev/null | head -1 || true)
+          fi
+          if [ -z "$IPA" ]; then
+            # Codemagic default artifact path
+            IPA=$(find "$CM_BUILD_DIR" "$APP_ROOT" -name '*.ipa' 2>/dev/null | head -1 || true)
+          fi
+          echo "IPA=$IPA"
+          test -n "$IPA"
+          TMP=$(mktemp -d)
+          unzip -q "$IPA" -d "$TMP"
+          APP_PLIST=$(find "$TMP" -name Info.plist -path '*/Payload/*.app/*' | head -1)
+          VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PLIST")
+          echo "IPA CFBundleVersion=$VER (expected > ${MIN_BUNDLE_VERSION:-7})"
+          if [ "$(printf '%s' "$VER" | tr -d '[:space:]')" -le "${MIN_BUNDLE_VERSION:-7}" ]; then
+            echo "Refusing to publish: CFBundleVersion $VER is not higher than ASC previous ${MIN_BUNDLE_VERSION:-7}" >&2
+            exit 1
+          fi
 
     artifacts:
       - build/ios/ipa/*.ipa
+      - SoftDiaryRN/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
 
     publishing:
       app_store_connect:
         auth: integration
-        # 仅上传 IPA；不提交 TestFlight 审核、不上架
         submit_to_testflight: false
         submit_to_app_store: false
