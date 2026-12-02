@@ -66,10 +66,10 @@ journal,diary,notebook,notes,mood,doodle,sketch,voice,calendar,lock,local,privat
 
 ---
 
-## 5. What’s New (1.0.2)
+## 5. What’s New (1.0.3 / build 6)
 
 ```
-Looks more like a paper notebook: quieter colors, less bounce, plain English. Still local-only — no account.
+Removed remote privacy WebView. Terms and Privacy are shown as on-device text. Local notebook only — no account, no remote feature switching.
 ```
 
 ---
@@ -127,10 +127,10 @@ Optional on-device system frameworks only when the user chooses related features
 - Camera / Photo Library / Microphone (media attachments)
 - LocalAuthentication (Face ID / Touch ID for optional app lock)
 
-Public web pages (legal/support only; not required to use the app):
+Legal text (Terms / Privacy) is bundled in the app and shown as on-device text. SoftDiary does not open a remote WebView for consent or feature switching. There is no remote configuration that changes app behavior after review.
+
+Optional public support page (not required to use the app):
 - Support: https://softdiary-support.pages.dev
-- Privacy: https://softdiary-support.pages.dev/privacy
-- Terms: https://softdiary-support.pages.dev/terms
 
 5) Regional differences
 The app functions consistently across all regions. There are no region-specific feature locks, content catalogs, or geo-restricted services in this version. UI language is English.
@@ -151,9 +151,31 @@ SoftDiary Team
 ```
 SoftDiary is a local personal journal. No login / no IAP / no social UGC.
 Demo video: https://drive.google.com/file/d/1iwVCH1QQoRBibV5d6aHFdJm2LtTberj5/view?usp=sharing
-Test: Launch → Open notebook → Write / New page → optional photo/voice → Days/Stats → More (colors / optional PIN+Face ID).
-Data stays on device. Support/Privacy/Terms: https://softdiary-support.pages.dev
-Works the same in all regions. Not a regulated medical/finance product.
+Test: Launch → Open → Write → optional photo/voice → Calendar/Stats → Settings (themes / optional PIN+Face ID).
+Terms/Privacy are on-device text (no remote consent WebView; no feature switching).
+Data stays on device. Works the same in all regions.
+```
+
+### 6C. Reply to Guideline 5.6（可直接粘贴 Resolution Center）
+
+```
+Hello App Review Team,
+
+Thank you for the feedback regarding Guideline 5.6.
+
+SoftDiary is only a local personal journal. We have removed the remote privacy/consent WebView and any related remote page loading used at launch. Terms of Use and Privacy Policy are now displayed as static on-device text inside the app.
+
+This submission does not include:
+- Remote feature switching or configuration that changes behavior after review
+- Hidden modes, alternate interfaces, or content gates based on review environment
+- Account systems, social feeds, or third-party web shells for core features
+
+What reviewers will see is the full product: write notes, optional doodle/photo/voice, calendar/stats, themes, and optional passcode/Face ID. Journal data stays on the device.
+
+Please let us know if any additional clarification would help.
+
+Best regards,
+SoftDiary Team
 ```
 
 ---

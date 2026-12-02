@@ -1,0 +1,205 @@
+# SoftDiary RN — Codemagic iOS App Store 上传（不提交审核）
+# 参考：CodeFlash（签名/上传）+ 减肥计划 / 物理学士（查线上 build 后 +1）
+#
+# Codemagic 应用：日记RN（Key: YJF344H7UJY）
+#
+# 准备：
+# 1) 连接 rijirn 仓库并启用本 yaml
+# 2) Team → Developer Portal → API key 显示名必须与下方 integrations 一致
+#    「日记RN」(Key ID: YJF344H7UJY)
+# 3) 在 Codemagic workflow 环境变量填 APP_STORE_APPLE_ID
+#    （App Store Connect → SoftDiary → App 信息 → Apple ID，纯数字）
+#    也可不填：脚本会回退用 Bundle ID 查询
+# 4) ASC 中已有 App，Bundle ID = com.softdiary.app，并有 App Store 分发证书/描述文件
+#
+# 发布策略：只上传 IPA；TestFlight / 商店审核请在 ASC 手动提交。
+
+workflows:
+  ios-app-store:
+    name: SoftDiary RN iOS Upload
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    integrations:
+      # Codemagic Team settings → Developer Portal → key name「日记RN」(Key ID: YJF344H7UJY)
+      app_store_connect: 日记RN
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.softdiary.app
+      vars:
+        BUNDLE_ID: com.softdiary.app
+        # 建议在 Codemagic UI 配置同名环境变量（纯数字 Apple ID）
+        # 不要写成空字符串，否则 YAML 校验失败。
+        # APP_STORE_APPLE_ID: "1234567890"
+        XCODE_WORKSPACE: SoftDiary.xcworkspace
+        XCODE_SCHEME: SoftDiary
+      node: 20
+      # App Store Connect 要求当前 iOS SDK（Xcode 26+）
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install npm dependencies
+        script: |
+          set -euo pipefail
+          npm ci || npm install
+
+      - name: Generate native iOS project (Expo prebuild)
+        script: |
+          set -euo pipefail
+          # ios/ 已 gitignore（CNG）；CI 每次重新生成原生工程
+          npx expo prebuild --platform ios --non-interactive --clean
+          test -d "$CM_BUILD_DIR/ios"
+
+      - name: Resolve Xcode workspace / scheme
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/ios"
+          WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1 | sed 's|^\./||')
+          if [ -z "$WORKSPACE" ]; then
+            # prebuild 后若尚未 pod install，先只有 xcodeproj；pod install 后再解析
+            PROJECT=$(find . -maxdepth 1 -name '*.xcodeproj' | head -1 | sed 's|^\./||')
+            if [ -z "$PROJECT" ]; then
+              echo "No .xcworkspace / .xcodeproj found after prebuild" >&2
+              ls -la
+              exit 1
+            fi
+            SCHEME="${PROJECT%.xcodeproj}"
+            echo "PROJECT=$PROJECT"
+            echo "SCHEME=$SCHEME"
+            echo "XCODE_PROJECT=$PROJECT" >> "$CM_ENV"
+            echo "XCODE_SCHEME=$SCHEME" >> "$CM_ENV"
+          else
+            SCHEME="${WORKSPACE%.xcworkspace}"
+            echo "WORKSPACE=$WORKSPACE"
+            echo "SCHEME=$SCHEME"
+            echo "XCODE_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
+            echo "XCODE_SCHEME=$SCHEME" >> "$CM_ENV"
+          fi
+
+      - name: Install CocoaPods dependencies
+        script: |
+          set -euo pipefail
+          export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+          cd "$CM_BUILD_DIR/ios"
+          pod install
+          WORKSPACE=$(find . -maxdepth 1 -name '*.xcworkspace' | head -1 | sed 's|^\./||')
+          if [ -z "$WORKSPACE" ]; then
+            echo "No .xcworkspace after pod install" >&2
+            ls -la
+            exit 1
+          fi
+          SCHEME="${WORKSPACE%.xcworkspace}"
+          echo "XCODE_WORKSPACE=$WORKSPACE" >> "$CM_ENV"
+          echo "XCODE_SCHEME=$SCHEME" >> "$CM_ENV"
+          echo "Using workspace=$WORKSPACE scheme=$SCHEME"
+
+      - name: Set export compliance
+        script: |
+          set -euo pipefail
+          PLIST=$(find "$CM_BUILD_DIR/ios" -path '*/Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' | head -1)
+          echo "Info.plist=$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" "$PLIST" \
+            || /usr/libexec/PlistBuddy -c "Set :ITSAppUsesNonExemptEncryption false" "$PLIST"
+
+      - name: Set up code signing profiles
+        script: |
+          xcode-project use-profiles
+
+      - name: Bump build number from App Store Connect
+        script: |
+          #!/usr/bin/env bash
+          # 查 App Store / TestFlight 已上传的最大 CFBundleVersion，再 +1，避免重复
+          set -euo pipefail
+          cd "$CM_BUILD_DIR"
+
+          as_int() {
+            local v
+            v=$(printf '%s' "${1:-}" | tr -d '[:space:]')
+            if [[ "$v" =~ ^[0-9]+$ ]]; then
+              printf '%s' "$v"
+            else
+              printf '0'
+            fi
+          }
+
+          max_of() {
+            local best=0 n
+            for n in "$@"; do
+              n=$(as_int "$n")
+              if [ "$n" -gt "$best" ]; then best=$n; fi
+            done
+            printf '%s' "$best"
+          }
+
+          lookup() {
+            local out
+            out=$(app-store-connect "$@" 2>/dev/null | tail -1 || true)
+            as_int "$out"
+          }
+
+          APP_REF="${APP_STORE_APPLE_ID:-$BUNDLE_ID}"
+          echo "Looking up ASC build numbers for: $APP_REF"
+
+          AS_N=$(lookup get-latest-app-store-build-number "$APP_REF" --platform IOS)
+          TF_N=$(lookup get-latest-testflight-build-number "$APP_REF" --platform IOS)
+
+          # 若配置了数字 Apple ID，再按 Bundle ID 查一次，取更高值
+          if [ -n "${APP_STORE_APPLE_ID:-}" ]; then
+            AS2=$(lookup get-latest-app-store-build-number "$BUNDLE_ID" --platform IOS)
+            TF2=$(lookup get-latest-testflight-build-number "$BUNDLE_ID" --platform IOS)
+            AS_N=$(max_of "$AS_N" "$AS2")
+            TF_N=$(max_of "$TF_N" "$TF2")
+          fi
+
+          LOCAL_JSON=$(node -e "try{const a=require('./app.json');console.log((a.expo&&a.expo.ios&&a.expo.ios.buildNumber)||0)}catch(e){console.log(0)}")
+          LOCAL_JSON=$(as_int "$LOCAL_JSON")
+          CM_N=$(as_int "${PROJECT_BUILD_NUMBER:-${BUILD_NUMBER:-0}}")
+
+          echo "App Store=$AS_N TestFlight=$TF_N app.json=$LOCAL_JSON codemagic=$CM_N"
+
+          CURRENT=$(max_of "$AS_N" "$TF_N" "$LOCAL_JSON" "$CM_N")
+          NEW_BUILD_NUMBER=$((CURRENT + 1))
+          echo "Next CFBundleVersion / buildNumber=$NEW_BUILD_NUMBER (online/local max was $CURRENT)"
+          export NEW_BUILD_NUMBER
+
+          cd "$CM_BUILD_DIR/ios"
+          if command -v agvtool >/dev/null 2>&1; then
+            agvtool new-version -all "$NEW_BUILD_NUMBER" || true
+          fi
+          PLIST=$(find . -path '*/Info.plist' -not -path '*/Pods/*' -not -path '*/build/*' | head -1)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEW_BUILD_NUMBER" "$PLIST" \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $NEW_BUILD_NUMBER" "$PLIST"
+
+          # 同步 app.json，方便下次 prebuild 读到新的 buildNumber
+          node <<'NODE'
+          const fs = require('fs');
+          const path = process.env.CM_BUILD_DIR + '/app.json';
+          const build = process.env.NEW_BUILD_NUMBER;
+          const app = JSON.parse(fs.readFileSync(path, 'utf8'));
+          app.expo = app.expo || {};
+          app.expo.ios = app.expo.ios || {};
+          app.expo.ios.buildNumber = String(build);
+          fs.writeFileSync(path, JSON.stringify(app, null, 2) + '\n');
+          console.log('Updated app.json ios.buildNumber ->', app.expo.ios.buildNumber);
+          NODE
+
+          echo "NEW_BUILD_NUMBER=$NEW_BUILD_NUMBER" >> "$CM_ENV"
+
+      - name: Build IPA
+        script: |
+          set -euo pipefail
+          xcode-project build-ipa \
+            --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" \
+            --scheme "$XCODE_SCHEME"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.dSYM
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        # 仅上传 IPA；不提交 TestFlight 审核、不上架
+        submit_to_testflight: false
+        submit_to_app_store: false

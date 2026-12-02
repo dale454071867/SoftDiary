@@ -3,49 +3,6 @@
 # Scan this file in Codemagic: app page → Check for configuration file
 
 workflows:
-  # Simulator Debug — no Apple certificates needed; use this first
-  ios-debug:
-    name: SoftDiary iOS Debug
-    max_build_duration: 60
-    instance_type: mac_mini_m2
-    environment:
-      xcode: latest
-      vars:
-        XCODE_PROJECT: SoftDiary.xcodeproj
-        XCODE_SCHEME: SoftDiary
-        BUNDLE_ID: com.softdiary.app
-    scripts:
-      - name: Generate Xcode project
-        script: |
-          set -euo pipefail
-          brew install xcodegen
-          cd "$CM_BUILD_DIR"
-          xcodegen generate
-          test -f "$CM_BUILD_DIR/$XCODE_PROJECT/xcshareddata/xcschemes/${XCODE_SCHEME}.xcscheme"
-      - name: Build (no code signing)
-        script: |
-          set -euo pipefail
-          xcodebuild \
-            -project "$CM_BUILD_DIR/$XCODE_PROJECT" \
-            -scheme "$XCODE_SCHEME" \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$CM_BUILD_DIR/build/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            clean build
-    artifacts:
-      - build/DerivedData/Build/Products/**/*.app
-      - /tmp/xcodebuild_logs/*.log
-    publishing:
-      email:
-        recipients:
-          - utiji81@163.com
-        notify:
-          success: false
-          failure: true
-
   # App Store IPA → TestFlight
   # 前置：Codemagic Team → Developer Portal 里已有名为「日记」的 API Key
   #       且已有 Distribution 证书 + App Store Profile（com.softdiary.app）

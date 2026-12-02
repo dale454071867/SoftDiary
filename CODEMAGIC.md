@@ -68,7 +68,7 @@ cat ~/.ssh/codemagic_riji2.pub
 
 | 文件 | 作用 |
 |------|------|
-| `codemagic.yaml` | Codemagic 工作流（Debug / App Store） |
+| `codemagic.yaml` | Codemagic 工作流（App Store IPA） |
 | `project.yml` | XcodeGen 工程定义（CI 会自动 `xcodegen generate`） |
 | `SoftDiary.xcodeproj/.../SoftDiary.xcscheme` | 共享 Scheme，供 `-scheme SoftDiary` |
 
@@ -77,7 +77,7 @@ cat ~/.ssh/codemagic_riji2.pub
 添加成功后：
 
 1. 打开应用 → 选分支 `main` → **Check for configuration file**（识别 `codemagic.yaml`）  
-2. **Start new build** → 先选 **SoftDiary iOS Debug**（无需证书）  
+2. **Start new build** → 选 **SoftDiary App Store IPA**  
 3. 若 clone 失败，检查防火墙是否放行 Codemagic IP  
 
 App Store IPA 需先在 Codemagic 上传 Distribution 证书 + App Store Profile（Bundle ID：`com.softdiary.app`）。

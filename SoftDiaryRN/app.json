@@ -1,0 +1,77 @@
+{
+  "expo": {
+    "name": "SoftDiary",
+    "slug": "SoftDiary",
+    "version": "1.0.3",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "softdiary",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4EFE6"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.softdiary.app",
+      "buildNumber": "6",
+      "infoPlist": {
+        "CFBundleDisplayName": "SoftDiary",
+        "UIUserInterfaceStyle": "Light",
+        "NSCameraUsageDescription": "SoftDiary needs the camera when you take a photo for a note. Photos stay on this phone.",
+        "NSPhotoLibraryUsageDescription": "SoftDiary needs photo access when you attach a picture to a note. Photos stay on this phone.",
+        "NSMicrophoneUsageDescription": "SoftDiary needs the mic when you record a short voice clip. Recordings stay on this phone.",
+        "NSPhotoLibraryAddUsageDescription": "SoftDiary may save an image to Photos only if you choose to.",
+        "NSFaceIDUsageDescription": "SoftDiary can use Face ID to unlock your optional passcode."
+      }
+    },
+    "android": {
+      "package": "com.softdiary.app",
+      "versionCode": 6,
+      "adaptiveIcon": {
+        "backgroundColor": "#F4EFE6",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_MEDIA_IMAGES",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F4EFE6",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 100
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SoftDiary needs photo access when you attach a picture to a note. Photos stay on this phone.",
+          "cameraPermission": "SoftDiary needs the camera when you take a photo for a note. Photos stay on this phone."
+        }
+      ],
+      "expo-local-authentication",
+      "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "SoftDiary needs the mic when you record a short voice clip. Recordings stay on this phone."
+        }
+      ]
+    ]
+  }
+}
